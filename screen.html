@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.19">
+<link rel="stylesheet" href="style.css?v=11.20">
 <title>格付けチェック スクリーン</title>
 </head>
 <body class="screen-page">
-<main class="wrap">
+<div id="screenAuth" class="screen-auth-overlay" hidden><div class="screen-auth-card"><h1>スクリーンログイン</h1><form id="screenLoginForm"><label for="screenLoginId">ID（メールアドレス）</label><input id="screenLoginId" type="email" autocomplete="username" required><label for="screenLoginPw">パスワード</label><input id="screenLoginPw" type="password" autocomplete="current-password" required><button class="ctrl" type="submit">ログイン</button><div id="screenLoginError" class="auth-error" aria-live="polite"></div></form></div></div>
+<main class="wrap" id="screenApp" hidden>
   <h1 id="title">格付けチェック</h1>
   <div id="head" class="card"></div>
   <div id="imageStage" class="image-stage" hidden></div>
@@ -16,8 +17,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11.19"></script>
+<script src="app.js?v=11.20"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 let finalShown = false;
@@ -86,7 +88,10 @@ function render(g) {
 }
 
 function tick(g) { const el=document.querySelector("#tm"); if(!el)return; const r=remainingSec(g); el.className="screen-timer"; if(r==null){el.textContent="";return;} if(r<=5)el.classList.add("danger5"); else if(r<=10)el.classList.add("warn10"); el.textContent=r+" 秒"; }
-watchAll(render, tick);
+const SCREEN_ADMIN_UID=C.roles?.adminUid||"", SCREEN_HOST_UID=C.roles?.hostUid||"", screenAuth=firebase.auth(), screenAuthView=document.querySelector("#screenAuth"), screenApp=document.querySelector("#screenApp"), screenLoginError=document.querySelector("#screenLoginError");
+let stopScreenWatch=null;
+document.querySelector("#screenLoginForm").addEventListener("submit",async e=>{e.preventDefault();screenLoginError.textContent="";try{await screenAuth.signInWithEmailAndPassword(document.querySelector("#screenLoginId").value.trim(),document.querySelector("#screenLoginPw").value);}catch(err){console.error(err);screenLoginError.textContent="IDまたはパスワードが違います。";}});
+screenAuth.onAuthStateChanged(async user=>{if(!user){if(stopScreenWatch){stopScreenWatch();stopScreenWatch=null;}screenApp.hidden=true;screenAuthView.hidden=false;return;}if(user.uid!==SCREEN_ADMIN_UID&&user.uid!==SCREEN_HOST_UID){screenApp.hidden=true;screenAuthView.hidden=false;screenLoginError.textContent="このアカウントにはスクリーン表示権限がありません。";await screenAuth.signOut();return;}screenLoginError.textContent="";screenAuthView.hidden=true;screenApp.hidden=false;if(!stopScreenWatch)stopScreenWatch=watchAll(render,tick);});
 </script>
 </body>
 </html>
