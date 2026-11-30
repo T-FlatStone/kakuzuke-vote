@@ -133,12 +133,16 @@ body.screen-page .team>.ans>.badge small{font-size:.58em!important;line-height:1
 .choice.choice-c.selected{background:#f2d400!important;border-color:#fff38a!important;color:#111!important;box-shadow:0 0 0 4px #ffe95777,0 0 28px #ffe000!important;transform:scale(1.03)}
 .choice.choice-d.selected{background:#287bd8!important;border-color:#8ec6ff!important;color:#fff!important;box-shadow:0 0 0 4px #4d9cff66,0 0 28px #278cff!important;transform:scale(1.03)}
 
-/* ===== v11.28 venue: rank text is always huge ===== */
-body.screen-page .badge.bilingual{font-size:clamp(30px,4.6vh,52px)!important;line-height:.98!important;padding:clamp(10px,1.3vh,16px) clamp(16px,1.8vw,34px)!important;min-width:min(94%,360px);text-align:center;border-radius:18px;box-sizing:border-box}
-body.screen-page .badge.bilingual>span{display:block;font-size:1em!important;font-weight:1000;white-space:nowrap}
-body.screen-page .badge.bilingual>small{display:block;font-size:.52em!important;font-weight:900;line-height:1;margin-top:5px;white-space:nowrap}
-body.screen-page .team>.badge.bilingual{width:94%;margin:clamp(5px,.7vh,10px) auto 0}
-body.screen-page .team>.ans>.badge.bilingual{width:96%;min-width:96%;font-size:clamp(34px,5vh,58px)!important;padding:clamp(12px,1.5vh,18px) 10px!important}
-body.screen-page .place>.badge.bilingual{font-size:clamp(30px,4.2vh,48px)!important;min-width:260px;padding:10px 18px!important}
-body.screen-page .rankbox h3{font-size:clamp(34px,4.5vh,52px)!important;line-height:1!important;font-weight:1000;margin-bottom:12px}
-body.screen-page .rankbox h3 small{display:block;font-size:.5em!important;line-height:1;margin-top:5px}
+/* ===== v11.29 venue balanced card hierarchy ===== */
+body.screen-page .team{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(7px,.9vh,12px)}
+body.screen-page .team>b{width:100%;flex:0 0 auto;text-align:center;font-size:clamp(26px,3.5vh,38px)!important;line-height:1.05;margin:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.screen-page .team>.ans{width:100%;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(20px,2.8vh,30px)!important;line-height:1.05;margin:0!important;font-weight:900}
+body.screen-page .team>.ans .drop{font-size:.78em}
+body.screen-page .badge.bilingual{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:min(94%,100%);max-width:100%;min-width:0!important;box-sizing:border-box;padding:clamp(6px,.7vh,10px) clamp(6px,.7vw,12px)!important;border-radius:14px;font-size:clamp(24px,3.25vh,36px)!important;line-height:1!important;text-align:center;overflow:hidden}
+body.screen-page .badge.bilingual>span{display:block;max-width:100%;font-size:1em!important;font-weight:1000;line-height:1;white-space:nowrap;transform-origin:center}
+body.screen-page .badge.bilingual>small{display:block;max-width:100%;font-size:.48em!important;font-weight:900;line-height:1;margin-top:4px;white-space:nowrap}
+body.screen-page .team>.badge.bilingual{flex:0 0 auto;margin:3px auto 0}
+body.screen-page .team>.ans>.badge.bilingual{width:96%;font-size:clamp(24px,3.25vh,36px)!important;margin:auto}
+body.screen-page .place>.badge.bilingual{font-size:clamp(26px,3.4vh,38px)!important;width:auto;min-width:210px!important;padding:8px 15px!important}
+body.screen-page .rankbox h3{font-size:clamp(28px,3.6vh,40px)!important;line-height:1!important;font-weight:1000;margin:0 0 9px;overflow:hidden}
+body.screen-page .rankbox h3 small{display:block;font-size:.5em!important;line-height:1;margin-top:4px}
