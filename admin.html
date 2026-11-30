@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.26">
+<link rel="stylesheet" href="style.css?v=11.27">
 <title>管理</title>
 </head>
 <body>
@@ -112,7 +112,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
 <script>window.KAKUZUKE_PRIVATE = true;</script>
-<script src="app.js?v=11.26"></script>
+<script src="app.js?v=11.27"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 const ADMIN_UID = C.roles?.adminUid || "";
@@ -223,16 +223,17 @@ function renderRows() {
       '<td><div class="asset-mini" data-qimg="' + i + '"></div><label class="ctrl sub asset-file">画像選択<input type="file" data-imgfile="' + i + '" accept="image/png,image/jpeg,image/webp" hidden></label> ' + (q.imagePath ? '<button type="button" class="ctrl danger" data-imgdel="' + i + '">削除</button>' : '') + '</td>' +
       '<td><select data-f="n"><option value="2"' + (q.n === 2 ? ' selected' : '') + '>A/B</option><option value="3"' + (q.n === 3 ? ' selected' : '') + '>A/B/C</option><option value="4"' + (q.n === 4 ? ' selected' : '') + '>A/B/C/D</option></select></td>' +
       '<td><select data-f="answer">' + opts + '</select></td>' +
-      '<td><input type="number" data-f="penalty" min="0" max="10" value="' + q.penalty + '" title="2択時・未設定時の共通ランクダウン">' + (q.n>=3?'<div class="choice-penalties">'+LETTERS.slice(0,q.n).filter(L=>L!==q.answer).map(L=>' <label>'+L+'外れ ↓<input type="number" data-choicepen="'+L+'" min="0" max="10" value="'+clampInt(q.penalties?.[L],0,MAX_PENALTY,q.penalty)+'"></label>').join('')+'</div>':'') + '</td>' +
+      '<td><div class="choice-penalties">'+LETTERS.slice(0,q.n).filter(L=>L!==q.answer).map(L=>' <label>'+L+'外れ ↓<input type="number" data-choicepen="'+L+'" min="0" max="10" value="'+clampInt(q.penalties?.[L],0,MAX_PENALTY,q.penalty||1)+'"></label>').join('')+'</div></td>' +
       '<td style="white-space:nowrap"><button type="button" class="ctrl sub" data-act="up">↑</button><button type="button" class="ctrl sub" data-act="down">↓</button><button type="button" class="ctrl danger" data-act="del">✕</button></td></tr>';
   }).join("") || '<tr><td colspan="7" class="muted">問題がありません。「＋ 問題を追加」で追加してください。</td></tr>';
   rows.forEach((q,i)=>{ if(q.imagePath) showAssetPreview(document.querySelector('[data-qimg="'+i+'"]'),q.imagePath); });
 }
 $("#qrows").addEventListener("input", e => {
   const tr = e.target.closest("tr"), f = e.target.dataset.f;
-  if (!tr || !f) return;
+  if (!tr) return;
   const q = rows[+tr.dataset.i];
   if (e.target.dataset.choicepen) { q.penalties=q.penalties||{}; q.penalties[e.target.dataset.choicepen]=clampInt(e.target.value,0,MAX_PENALTY,q.penalty||1); setDirty(true); return; }
+  if (!f) return;
   if (f === "n") {
     q.n = clampN(e.target.value);
     if (q.answer && LETTERS.indexOf(q.answer) >= q.n) q.answer = "";
@@ -294,7 +295,7 @@ $("#reload").addEventListener("click", () => { if (!dirty || confirm("編集中�
 $("#saveSetup").addEventListener("click", async () => {
   const teams = teamRows.map(t => ({ id: t.id, name: String(t.name || "").trim(), language: t.language === "en" ? "en" : "ja", key: t.key || randomTeamKey() }));
   const ranks = rankRows.map(r => ({ name: String(r.nameJa || r.name || "").trim(), nameJa: String(r.nameJa || r.name || "").trim(), nameEn: String(r.nameEn || r.name || "").trim(), color: r.color }));
-  const questions = rows.map(q => ({ text: String(q.text || "").trim(), n: clampN(q.n), answer: q.answer || "", penalty: clampInt(q.penalty, 0, MAX_PENALTY, 1), penalties:Object.fromEntries(LETTERS.map(L=>[L,clampInt(q.penalties?.[L],0,MAX_PENALTY,clampInt(q.penalty,0,MAX_PENALTY,1))])), imagePath: String(q.imagePath||"") }));
+  const questions = rows.map(q => ({ text: String(q.text || "").trim(), n: clampN(q.n), answer: q.answer || "", penalty: clampInt(q.penalties?.[LETTERS.slice(0,clampN(q.n)).find(L=>L!==(q.answer||""))],0,MAX_PENALTY,1), penalties:Object.fromEntries(LETTERS.map(L=>[L,clampInt(q.penalties?.[L],0,MAX_PENALTY,clampInt(q.penalty,0,MAX_PENALTY,1))])), imagePath: String(q.imagePath||"") }));
   let i;
   if (!teams.length) return alert("チームが1つもありません");
   if ((i = teams.findIndex(t => !t.name)) >= 0) return alert("チーム「" + teams[i].id + "」の名前が未入力です");
