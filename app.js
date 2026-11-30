@@ -47,6 +47,7 @@ function normalizeSetup(v) {
       text: String(q.text || ""), n: clampN(q.n),
       answer: LETTERS.includes(q.answer) ? q.answer : "",
       penalty: clampInt(q.penalty, 0, MAX_PENALTY, 1),
+      penalties: Object.fromEntries(LETTERS.map(L=>[L,clampInt(q.penalties?.[L],0,MAX_PENALTY,clampInt(q.penalty,0,MAX_PENALTY,1))])),
       imagePath: String(q.imagePath || (toArr(q.slides)[0] || ""))
     })),
     titleImagePath: String(v.titleImagePath || ""),
@@ -117,16 +118,20 @@ function missOf(g, id) {
   let m = 0;
   Object.keys(g.answers || {}).forEach(q => {
     const a = g.answers[q];
-    if (a && voteOf(g, q, id) !== a) m += penaltyAt(g, q);
+    if (a && voteOf(g, q, id) !== a) m += choicePenaltyAt(g,q,voteOf(g,q,id));
   });
   return m;
 }
 function rankIndex(g, id) { return Math.min(missOf(g, id), SETUP.ranks.length - 1); }
 function rankOf(g, id) { return SETUP.ranks[rankIndex(g, id)]; }
+function choicePenaltyAt(g,q,choice){
+  const qq=SETUP.questions?.[q-1]||{}, legacy=penaltyAt(g,q);
+  return clampInt(qq.penalties?.[choice],0,MAX_PENALTY,legacy);
+}
 function dropOf(g, id) {
-  const a = g.answers?.[g.current];
-  if (!a) return 0;
-  return voteOf(g, g.current, id) === a ? 0 : penaltyAt(g, g.current);
+  const a = g.answers?.[g.current], v=voteOf(g,g.current,id);
+  if (!a || v === a) return 0;
+  return choicePenaltyAt(g,g.current,v);
 }
 function rankGroups(g) {
   const gs = SETUP.ranks.map(r => ({ rank: r, teams: [] }));

@@ -125,3 +125,10 @@ body.screen-page .team>b{width:100%;text-align:center;font-size:clamp(24px,3.5vh
 body.screen-page .team>.ans{width:100%;flex:1 1 auto;display:flex;align-items:center;justify-content:center;margin:0!important;font-size:clamp(26px,4vh,44px);line-height:1}
 body.screen-page .team>.ans>.badge{width:94%;max-width:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;font-size:clamp(25px,3.8vh,42px)!important;line-height:1.02;padding:clamp(8px,1.2vh,14px) clamp(6px,1vw,16px)!important}
 body.screen-page .team>.ans>.badge small{font-size:.58em!important;line-height:1;margin-top:4px}
+
+/* ===== v11.26 choice penalties / vote selection glow ===== */
+.choice-penalties{display:grid;grid-template-columns:repeat(2,minmax(90px,1fr));gap:5px;margin-top:6px}.choice-penalties label{font-size:12px;font-weight:800}.choice-penalties input{width:58px;margin-left:4px;padding:4px}
+.choice.choice-a.selected{background:#d93030!important;border-color:#ff8a8a!important;color:#fff!important;box-shadow:0 0 0 4px #ff575766,0 0 28px #ff3030!important;transform:scale(1.03)}
+.choice.choice-b.selected{background:#169447!important;border-color:#79e69d!important;color:#fff!important;box-shadow:0 0 0 4px #39d66e66,0 0 28px #1fc45b!important;transform:scale(1.03)}
+.choice.choice-c.selected{background:#f2d400!important;border-color:#fff38a!important;color:#111!important;box-shadow:0 0 0 4px #ffe95777,0 0 28px #ffe000!important;transform:scale(1.03)}
+.choice.choice-d.selected{background:#287bd8!important;border-color:#8ec6ff!important;color:#fff!important;box-shadow:0 0 0 4px #4d9cff66,0 0 28px #278cff!important;transform:scale(1.03)}
