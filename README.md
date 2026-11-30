@@ -1,5 +1,5 @@
-## kakuzuke-vote v11.22
-- 投票保存/確定エラー時に原因候補、Firebaseエラーコード、診断IDを表示し、Consoleへ UID・team・question・phase・sessionId を出力。
-- 最終結果 `publicResults` に sessionId を付与。スクリーンは現在セッションと一致する結果だけを表示。
-- final 以外では古い `publicResults` を削除し、前回開催の結果が残って表示されるのを防止。
-- v11.21 のスクリーン認証・ログインレイアウトは維持。Database Rules の変更なし。
+## kakuzuke-vote v11.24
+- 最終結果は publicResults を `on(value)` でリアルタイム監視。結果到着時に自動更新し、スクリーンの手動リロードを不要化。
+- sessionId に加えて current（問題番号）も一致確認し、前回結果・別問題結果の誤表示を防止。
+- final から離れたら publicResults の監視を解除。
+- v11.22 の投票エラー診断、スクリーン認証・レイアウトを維持。Database Rules変更なし。
