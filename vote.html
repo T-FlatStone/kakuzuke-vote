@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.18">
+<link rel="stylesheet" href="style.css?v=11.22">
 <title>格付けチェック 投票</title>
 </head>
 <body>
@@ -15,7 +15,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11.18"></script>
+<script src="app.js?v=11.22"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 const app = document.querySelector("#app");
@@ -26,6 +26,24 @@ const TXT={
  en:{wait:"Please wait for the game to start",final:"Final Rank",see:"Please watch the final results on the main screen",closed:"Voting Closed",your:"Your answer: ",none:"No answer",unconfirmed:" (not confirmed)",correct:"Correct Answer",ok:"⭕ Correct!",ng:"❌ Incorrect",rankdown:" rank down → ",keep:"Rank maintained ",ready:"Please wait for voting to open",confirm:" - Confirm",select:"Select an answer",retry:"You can change your choice until you confirm. Confirmation speed affects ranking.",done:" confirmed",remain:"Time left ",sec:" sec"}
 };
 
+
+function voteDiag(me, action, e){
+  const u=firebase.auth().currentUser, ph=phaseOf(G), code=String(e?.code||""), msg=String(e?.message||e||"");
+  let cause="不明なエラー";
+  if(!u) cause="Firebase匿名認証が切れています";
+  else if(ph!=="open") cause="投票受付状態ではありません（phase="+ph+"）";
+  else if(/permission-denied|PERMISSION_DENIED/i.test(code+" "+msg)) cause="Firebase Rulesで拒否されました。チーム認証または投票受付状態を確認してください";
+  else if(/network|unavailable|timeout|offline/i.test(code+" "+msg)) cause="通信エラーの可能性があります";
+  const id="V"+Date.now().toString(36).toUpperCase().slice(-6);
+  console.error("[VoteDiag]",{id,action,code,message:msg,uid:u?.uid||null,team:me?.id||teamParam,question:G.current,phase:ph,sessionId:G.sessionId||"legacy",confirmed:!!G.confirmed?.[me?.id]});
+  return {id,cause,code:code||"(codeなし)"};
+}
+function showVoteFailure(me, action, e, lang){
+  const d=voteDiag(me,action,e);
+  const ja=(action==="confirm"?"投票の確定に失敗しました。":"回答の保存に失敗しました。")+"\n原因候補："+d.cause+"\nエラーコード："+d.code+"\n診断ID："+d.id;
+  const en=(action==="confirm"?"Could not confirm your vote.":"Could not save your answer.")+"\nPossible cause: "+d.cause+"\nError code: "+d.code+"\nDiagnostic ID: "+d.id;
+  alert(lang==="en"?en:ja);
+}
 
 function render(g) {
   G=g; rendered=true; document.querySelector("#title").textContent=g.title;
@@ -44,8 +62,8 @@ function render(g) {
     else h+='<p class="big">'+tx.ready+'</p>';
   }
   app.innerHTML=h;
-  app.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{if(phaseOf(G)!=="open"||!!G.confirmed?.[me.id])return;const k="kk_"+(G.sessionId||"legacy")+"_"+G.current+"_"+me.id,before=sessionStorage.getItem(k)||"";localVote=b.dataset.v;sessionStorage.setItem(k,localVote);render(G);db.ref("game/votes/"+G.current+"/"+me.id).set(localVote).catch(err=>{console.error(err);localVote=before;if(before)sessionStorage.setItem(k,before);else sessionStorage.removeItem(k);render(G);alert(lang==="en"?"Could not save your answer.":"回答を保存できませんでした。投票URLまたは通信状態を確認してください。");});}));
-  const cb=app.querySelector("#confirm"); if(cb)cb.addEventListener("click",async()=>{const k="kk_"+(G.sessionId||"legacy")+"_"+G.current+"_"+me.id,v=sessionStorage.getItem(k)||"";if(busy||!v||phaseOf(G)!=="open"||!!G.confirmed?.[me.id])return;if(!confirm(lang==="en"?"Confirm "+v+"? You cannot change it afterward.":v+" で確定しますか？\n確定すると変更できません。"))return;busy=true;cb.disabled=true;try{await db.ref("game/confirms/"+G.current+"/"+me.id).set({c:v,at:TS});}catch(e){alert(lang==="en"?"Could not confirm. Please try again.":"確定できませんでした。もう一度押してください。");}finally{busy=false;}});
+  app.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{if(phaseOf(G)!=="open"||!!G.confirmed?.[me.id])return;const k="kk_"+(G.sessionId||"legacy")+"_"+G.current+"_"+me.id,before=sessionStorage.getItem(k)||"";localVote=b.dataset.v;sessionStorage.setItem(k,localVote);render(G);db.ref("game/votes/"+G.current+"/"+me.id).set(localVote).catch(err=>{console.error(err);localVote=before;if(before)sessionStorage.setItem(k,before);else sessionStorage.removeItem(k);render(G);showVoteFailure(me,"save",err,lang);});}));
+  const cb=app.querySelector("#confirm"); if(cb)cb.addEventListener("click",async()=>{const k="kk_"+(G.sessionId||"legacy")+"_"+G.current+"_"+me.id,v=sessionStorage.getItem(k)||"";if(busy||!v||phaseOf(G)!=="open"||!!G.confirmed?.[me.id])return;if(!confirm(lang==="en"?"Confirm "+v+"? You cannot change it afterward.":v+" で確定しますか？\n確定すると変更できません。"))return;busy=true;cb.disabled=true;try{await db.ref("game/confirms/"+G.current+"/"+me.id).set({c:v,at:TS});}catch(e){showVoteFailure(me,"confirm",e,lang);}finally{busy=false;}});
 }
 function tick(g){const el=document.querySelector("#tm");if(!el)return;const r=remainingSec(g),me=findTeam(teamParam),tx=TXT[me?.language==="en"?"en":"ja"];el.className="vote-timer";if(r==null){el.textContent="";return;}if(r<=5)el.classList.add("danger5");else if(r<=10)el.classList.add("warn10");el.textContent=tx.remain+r+tx.sec;}
 async function authorizeTeam(){

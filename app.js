@@ -225,7 +225,7 @@ function publicGameFrom(g) {
 function publicResultsFrom(g) {
   const best=standings(g).filter(x=>x.place<=BEST_N).map(x=>({place:x.place,name:x.team.name,rank:SETUP.ranks[x.ri],ms:x.ms}));
   const groups=rankGroups(g).map(gr=>({rank:gr.rank,names:gr.teams.map(t=>t.name)}));
-  return {best,groups};
+  return {best,groups,sessionId:g.sessionId||"legacy",resultRev:g.stateRev||0};
 }
 let lastPublic="", publicSyncTimer=null, pendingPublicGame=null, publicSyncSeq=0;
 function syncPublic(g){
@@ -239,6 +239,7 @@ function syncPublic(g){
     try{
       if(j!==lastPublic){await db.ref("publicGame").set(o);lastPublic=j;}
       if(phaseOf(latest)==="final")await db.ref("publicResults").set(publicResultsFrom(latest));
+      else await db.ref("publicResults").remove();
     }catch(e){console.error("public sync",e);}
   },120);
 }
