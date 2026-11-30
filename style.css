@@ -132,3 +132,13 @@ body.screen-page .team>.ans>.badge small{font-size:.58em!important;line-height:1
 .choice.choice-b.selected{background:#169447!important;border-color:#79e69d!important;color:#fff!important;box-shadow:0 0 0 4px #39d66e66,0 0 28px #1fc45b!important;transform:scale(1.03)}
 .choice.choice-c.selected{background:#f2d400!important;border-color:#fff38a!important;color:#111!important;box-shadow:0 0 0 4px #ffe95777,0 0 28px #ffe000!important;transform:scale(1.03)}
 .choice.choice-d.selected{background:#287bd8!important;border-color:#8ec6ff!important;color:#fff!important;box-shadow:0 0 0 4px #4d9cff66,0 0 28px #278cff!important;transform:scale(1.03)}
+
+/* ===== v11.28 venue: rank text is always huge ===== */
+body.screen-page .badge.bilingual{font-size:clamp(30px,4.6vh,52px)!important;line-height:.98!important;padding:clamp(10px,1.3vh,16px) clamp(16px,1.8vw,34px)!important;min-width:min(94%,360px);text-align:center;border-radius:18px;box-sizing:border-box}
+body.screen-page .badge.bilingual>span{display:block;font-size:1em!important;font-weight:1000;white-space:nowrap}
+body.screen-page .badge.bilingual>small{display:block;font-size:.52em!important;font-weight:900;line-height:1;margin-top:5px;white-space:nowrap}
+body.screen-page .team>.badge.bilingual{width:94%;margin:clamp(5px,.7vh,10px) auto 0}
+body.screen-page .team>.ans>.badge.bilingual{width:96%;min-width:96%;font-size:clamp(34px,5vh,58px)!important;padding:clamp(12px,1.5vh,18px) 10px!important}
+body.screen-page .place>.badge.bilingual{font-size:clamp(30px,4.2vh,48px)!important;min-width:260px;padding:10px 18px!important}
+body.screen-page .rankbox h3{font-size:clamp(34px,4.5vh,52px)!important;line-height:1!important;font-weight:1000;margin-bottom:12px}
+body.screen-page .rankbox h3 small{display:block;font-size:.5em!important;line-height:1;margin-top:5px}
