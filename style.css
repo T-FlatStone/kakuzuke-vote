@@ -117,3 +117,11 @@ body.screen-page #body{min-height:0;overflow:hidden} body.screen-page #body>.tea
 .screen-auth-card button{display:block!important;width:100%!important;margin:12px 0 0!important;padding:13px 16px;font-size:17px;border-radius:10px}
 .screen-auth-card .auth-error{min-height:1.3em;margin-top:4px;color:#ff9a9a;text-align:center}
 body.screen-page #screenApp:not([hidden]){display:grid}
+
+/* ===== v11.25 venue rankboard sizing ===== */
+body.screen-page #body>.teams{gap:clamp(8px,1.1vh,14px)}
+body.screen-page .team{padding:clamp(8px,1vh,14px);justify-content:flex-start;position:relative}
+body.screen-page .team>b{width:100%;text-align:center;font-size:clamp(24px,3.5vh,38px);line-height:1.05;margin-top:clamp(3px,.4vh,7px);flex:0 0 auto}
+body.screen-page .team>.ans{width:100%;flex:1 1 auto;display:flex;align-items:center;justify-content:center;margin:0!important;font-size:clamp(26px,4vh,44px);line-height:1}
+body.screen-page .team>.ans>.badge{width:94%;max-width:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;font-size:clamp(25px,3.8vh,42px)!important;line-height:1.02;padding:clamp(8px,1.2vh,14px) clamp(6px,1vw,16px)!important}
+body.screen-page .team>.ans>.badge small{font-size:.58em!important;line-height:1;margin-top:4px}
