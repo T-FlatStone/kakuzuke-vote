@@ -1,8 +1,8 @@
 {"rules":{
 ".read":false,
-"publicSetup":{".read":true,".write":"auth != null && auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42'"},
-"publicGame":{".read":true,".write":"auth != null && (auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42' || auth.uid === '2IWnSAE2UhPeE0epYNrKXDwnmH23')"},
-"publicResults":{".read":true,".write":"auth != null && (auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42' || auth.uid === '2IWnSAE2UhPeE0epYNrKXDwnmH23')"},
+"publicSetup":{".read":"auth != null",".write":"auth != null && auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42'"},
+"publicGame":{".read":"auth != null",".write":"auth != null && (auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42' || auth.uid === '2IWnSAE2UhPeE0epYNrKXDwnmH23')"},
+"publicResults":{".read":"auth != null",".write":"auth != null && (auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42' || auth.uid === '2IWnSAE2UhPeE0epYNrKXDwnmH23')"},
 "setup":{".read":"auth != null && (auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42' || auth.uid === '2IWnSAE2UhPeE0epYNrKXDwnmH23')",".write":"auth != null && auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42'"},
 "teamKeys":{".read":"auth != null && auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42'",".write":"auth != null && auth.uid === 'omioogIDRwgDg2EN6LSaAMW7YN42'"},
 "teamSessions":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth.uid === $uid && newData.child('key').val() === root.child('teamKeys').child(newData.child('team').val()).val()"}},

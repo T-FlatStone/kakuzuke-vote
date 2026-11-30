@@ -1,4 +1,5 @@
-# kakuzuke-vote v11.18
-- 最後の画像で「第1問へ」が一瞬出た後「オープニング開始」に戻る問題を修正。押下前文言の復元を削除。
-- 子パス更新途中の一時状態をpublicGameへ公開せず、120msデバウンスして完成状態だけ公開。第1問切替時のタイトル画像一瞬表示を防止。
-- Rules変更なし。
+## kakuzuke-vote v11.19
+- screen.html に Firebase Authentication のログイン画面を追加。
+- スクリーン画面は管理者または司会アカウントのみ表示可能。認証完了までは本体を描画しないため、未認証時の画面チラ見えを防止。
+- publicSetup / publicGame / publicResults の Realtime Database 読み取りを `auth != null` に変更。vote.html は匿名認証後に読むため従来どおり利用可能。
+- 既存の進行・投票・画像表示ロジックは変更なし。
