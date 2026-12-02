@@ -4,7 +4,7 @@ firebase.initializeApp(C.firebaseConfig);
 const db = firebase.database();
 const TS = firebase.database.ServerValue.TIMESTAMP;   // Firebaseサーバー側の時刻
 const APP_VERSION = 11;
-const APP_BUILD = "11.9";
+const APP_BUILD = "11.30";
 const storage = firebase.storage ? firebase.storage() : null;
 
 const teamParam = (new URLSearchParams(location.search).get("team") || "").trim().toUpperCase();
@@ -48,6 +48,8 @@ function normalizeSetup(v) {
       answer: LETTERS.includes(q.answer) ? q.answer : "",
       penalty: clampInt(q.penalty, 0, MAX_PENALTY, 1),
       penalties: Object.fromEntries(LETTERS.map(L=>[L,clampInt(q.penalties?.[L],0,MAX_PENALTY,clampInt(q.penalty,0,MAX_PENALTY,1))])),
+      timerSec: clampInt(q.timerSec, 0, 600, clampInt(v.timerSec, 0, 600, 30)),
+      choiceColors: Object.fromEntries(LETTERS.map(L=>[L,/^#[0-9a-f]{6}$/i.test(q.choiceColors?.[L]||"")?q.choiceColors[L]:({A:"#d93636",B:"#2e9e5b",C:"#e6c229",D:"#2f6fd6"}[L])])),
       imagePath: String(q.imagePath || (toArr(q.slides)[0] || ""))
     })),
     titleImagePath: String(v.titleImagePath || ""),
@@ -158,7 +160,8 @@ function textColor(hex) {
 // 選択肢ごとの色（締切後のチームカード背景）
 const CHOICE_COLORS = { A: "#d93636", B: "#2e9e5b", C: "#e6c229", D: "#2f6fd6" };
 const NOVOTE_COLOR = "#4a4a4a";
-const choiceStyle = v => { const c = CHOICE_COLORS[v] || NOVOTE_COLOR; return "background:" + c + ";color:" + textColor(c); };
+const choiceColor = (v, colors) => colors?.[v] || CHOICE_COLORS[v] || NOVOTE_COLOR;
+const choiceStyle = (v, colors) => { const c = choiceColor(v, colors); return "background:" + c + ";color:" + textColor(c); };
 const rankStyle = r => "background:" + r.color + ";color:" + textColor(r.color);
 const rankName = (r, lang="ja") => lang === "en" ? (r.nameEn || r.nameJa || r.name || "") : (r.nameJa || r.name || r.nameEn || "");
 const rankBadge = (r, cls, lang) => lang ? '<span class="badge ' + (cls || "") + '" style="' + rankStyle(r) + '">' + esc(rankName(r,lang)) + "</span>" : '<span class="badge bilingual ' + (cls || "") + '" style="' + rankStyle(r) + '"><span>' + esc(rankName(r,"ja")) + '</span><small>' + esc(rankName(r,"en")) + '</small></span>';
@@ -218,11 +221,12 @@ function watchAll(onChange, onTick, onError) {
 function publicGameFrom(g) {
   const ph = phaseOf(g), q = String(g.current || 0), confirmed = {}, ranks = {};
   SETUP.teams.forEach(t => { if (confirmOf(g,g.current,t.id)) confirmed[t.id]=true; ranks[t.id]=rankIndex(g,t.id); });
-  const out={title:g.title,current:g.current,total:g.total,phase:ph,question:g.question,choices:g.choices||[],deadline:g.deadline||null,confirmed,rankIndexes:ranks,sessionId:g.sessionId||"legacy",introIndex:g.introIndex||0,stateRev:g.stateRev||0};
+  const cq=SETUP.questions[(g.current||1)-1]||{};
+  const out={title:g.title,current:g.current,total:g.total,phase:ph,question:g.question,choices:g.choices||[],deadline:g.deadline||null,confirmed,rankIndexes:ranks,sessionId:g.sessionId||"legacy",introIndex:g.introIndex||0,stateRev:g.stateRev||0,choiceColors:cq.choiceColors||CHOICE_COLORS,timerSec:cq.timerSec??SETUP.timerSec};
   if(ph==="lobby" && SETUP.titleImagePath) out.imagePath=SETUP.titleImagePath;
   if(ph==="lobby" && SETUP.introSlides.length) out.nextImagePath=SETUP.introSlides[0];
   if(ph==="intro" && SETUP.introSlides.length){ const ii=Math.min(g.introIndex||0,SETUP.introSlides.length-1); out.imagePath=SETUP.introSlides[ii]; out.introCount=SETUP.introSlides.length; if(ii+1<SETUP.introSlides.length)out.nextImagePath=SETUP.introSlides[ii+1]; }
-  if(ph==="ready"){ const cq=SETUP.questions[(g.current||1)-1]; if(cq?.imagePath) out.imagePath=cq.imagePath; }
+  if(ph==="ready"){ if(cq?.imagePath) out.imagePath=cq.imagePath; }
   if(ph==="closed"||ph==="answer") out.revealedVotes=g.votes?.[q]||{};
   if(ph==="answer") out.answer=g.answer||null;
   return out;
@@ -274,7 +278,7 @@ const Ops = {
     return writeGame({ current:i, total:SETUP.questions.length, question:q.text||"", choices:LETTERS.slice(0,clampN(q.n)), phase:"ready", answer:null, deadline:null });
   },
   start(g, sec) {
-    sec = sec ?? SETUP.timerSec;
+    sec = sec ?? SETUP.questions[g.current-1]?.timerSec ?? SETUP.timerSec;
     return db.ref("game").update({
       phase: "open", deadline: sec > 0 ? Math.round(serverNow() + sec * 1000) : null,
       ["opened/" + g.current]: TS, ["closed/" + g.current]: null      // 回答時間の計測開始

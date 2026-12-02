@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.29">
+<link rel="stylesheet" href="style.css?v=11.30">
 <title>司会</title>
 </head>
 <body>
@@ -25,7 +25,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
 <script>window.KAKUZUKE_PRIVATE = true;</script>
-<script src="app.js?v=11.29"></script>
+<script src="app.js?v=11.30"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) {
   document.querySelector("#versionGuard").style.display = "block";
@@ -74,7 +74,7 @@ function render(g) {
   $("#bNext").textContent = ph === "rankboard" ? "最終結果発表" : g.current === 0 ? "第1問へ" : isLast ? "全チーム格付け表示" : "次の問題へ";
   $("#bNext").style.display=(ph==="lobby"||ph==="intro")?"none":"block"; $("#bNext").disabled = n === 0 || !(ph === "answer" || ph === "rankboard");
   $("#hint").textContent = n === 0 ? "問題が登録されていません。管理ページで登録してください。"
-    : SETUP.timerSec > 0 ? "制限時間 " + SETUP.timerSec + " 秒（時間になると自動で締切）" : "制限時間なし（「締め切る」で手動締切）";
+    : q?.timerSec > 0 ? "この問題の制限時間 " + q.timerSec + " 秒（時間になると自動で締切）" : "この問題は制限時間なし（「締め切る」で手動締切）";
 }
 function tick(g) {
   autoClose(g);

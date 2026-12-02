@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.29">
+<link rel="stylesheet" href="style.css?v=11.30">
 <title>管理</title>
 </head>
 <body>
@@ -16,7 +16,7 @@
     <h2>基本設定</h2>
     <div class="row">
       <label>タイトル <input id="title" type="text" maxlength="40" style="width:280px"></label>
-      <label>制限時間 <input id="timer" type="number" min="0" max="600" style="width:90px"> 秒（0 = 無制限）</label>
+      <input id="timer" type="hidden" value="30">
     </div>
     <div class="asset-editor" style="margin-top:14px">
       <label><b>タイトル画像（任意）</b> <input id="titleImageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -58,7 +58,7 @@
   <section class="card">
     <h2>問題と正解</h2>
     <div class="tablewrap"><table>
-      <thead><tr><th>#</th><th>問題文</th><th>問題画像（任意・1枚）</th><th>選択肢</th><th>正解</th><th>失敗時↓</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th>問題文</th><th>問題画像</th><th>選択肢</th><th>正解</th><th>制限時間</th><th>選択肢カラー</th><th>失敗時↓</th><th></th></tr></thead>
       <tbody id="qrows"></tbody>
     </table></div>
     <div class="row" style="margin-top:10px">
@@ -112,7 +112,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
 <script>window.KAKUZUKE_PRIVATE = true;</script>
-<script src="app.js?v=11.29"></script>
+<script src="app.js?v=11.30"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 const ADMIN_UID = C.roles?.adminUid || "";
@@ -223,9 +223,11 @@ function renderRows() {
       '<td><div class="asset-mini" data-qimg="' + i + '"></div><label class="ctrl sub asset-file">画像選択<input type="file" data-imgfile="' + i + '" accept="image/png,image/jpeg,image/webp" hidden></label> ' + (q.imagePath ? '<button type="button" class="ctrl danger" data-imgdel="' + i + '">削除</button>' : '') + '</td>' +
       '<td><select data-f="n"><option value="2"' + (q.n === 2 ? ' selected' : '') + '>A/B</option><option value="3"' + (q.n === 3 ? ' selected' : '') + '>A/B/C</option><option value="4"' + (q.n === 4 ? ' selected' : '') + '>A/B/C/D</option></select></td>' +
       '<td><select data-f="answer">' + opts + '</select></td>' +
+      '<td><input type="number" data-f="timerSec" min="0" max="600" value="'+clampInt(q.timerSec,0,600,30)+'" style="width:68px"> 秒</td>' +
+      '<td><div class="choice-colors">'+LETTERS.slice(0,q.n).map(L=>'<label class="choice-color-label"><b>'+L+'</b><input type="color" data-choicecolor="'+L+'" value="'+esc(q.choiceColors?.[L]||CHOICE_COLORS[L])+'"><button type="button" class="mini-reset" data-colorreset="'+L+'" title="基本色に戻す">↺</button></label>').join('')+'</div></td>' +
       '<td><div class="choice-penalties">'+LETTERS.slice(0,q.n).filter(L=>L!==q.answer).map(L=>' <label>'+L+'外れ ↓<input type="number" data-choicepen="'+L+'" min="0" max="10" value="'+clampInt(q.penalties?.[L],0,MAX_PENALTY,q.penalty||1)+'"></label>').join('')+'</div></td>' +
       '<td style="white-space:nowrap"><button type="button" class="ctrl sub" data-act="up">↑</button><button type="button" class="ctrl sub" data-act="down">↓</button><button type="button" class="ctrl danger" data-act="del">✕</button></td></tr>';
-  }).join("") || '<tr><td colspan="7" class="muted">問題がありません。「＋ 問題を追加」で追加してください。</td></tr>';
+  }).join("") || '<tr><td colspan="9" class="muted">問題がありません。「＋ 問題を追加」で追加してください。</td></tr>';
   rows.forEach((q,i)=>{ if(q.imagePath) showAssetPreview(document.querySelector('[data-qimg="'+i+'"]'),q.imagePath); });
 }
 $("#qrows").addEventListener("input", e => {
@@ -233,6 +235,7 @@ $("#qrows").addEventListener("input", e => {
   if (!tr) return;
   const q = rows[+tr.dataset.i];
   if (e.target.dataset.choicepen) { q.penalties=q.penalties||{}; q.penalties[e.target.dataset.choicepen]=clampInt(e.target.value,0,MAX_PENALTY,q.penalty||1); setDirty(true); return; }
+  if (e.target.dataset.choicecolor) { q.choiceColors=q.choiceColors||{...CHOICE_COLORS}; q.choiceColors[e.target.dataset.choicecolor]=e.target.value; setDirty(true); return; }
   if (!f) return;
   if (f === "n") {
     q.n = clampN(e.target.value);
@@ -244,6 +247,8 @@ $("#qrows").addEventListener("input", e => {
   setDirty(true);
 });
 $("#qrows").addEventListener("click", e => {
+  const reset=e.target.closest("button[data-colorreset]");
+  if(reset){ const tr=reset.closest("tr"), q=rows[+tr.dataset.i], L=reset.dataset.colorreset; q.choiceColors=q.choiceColors||{...CHOICE_COLORS}; q.choiceColors[L]=CHOICE_COLORS[L]; renderRows(); setDirty(true); return; }
   const b = e.target.closest("button[data-act]");
   if (!b) return;
   const i = +b.closest("tr").dataset.i, a = b.dataset.act;
@@ -266,7 +271,7 @@ $("#introSlidesPreview").addEventListener("click",e=>{const b=e.target.closest("
 $("#titleImageFile").addEventListener("change",async e=>{const f=e.target.files?.[0];e.target.value="";if(!f)return;try{const old=titleImagePath;titleImagePath=await uploadAsset(f,"title","title");if(old)deleteAsset(old).catch(console.error);renderTitleImage();setDirty(true);}catch(err){alert(err.message||err);}});
 $("#deleteTitleImage").addEventListener("click",()=>{if(!titleImagePath||!confirm("タイトル画像を削除しますか？"))return;const old=titleImagePath;titleImagePath="";renderTitleImage();setDirty(true);deleteAsset(old).catch(console.error);});
 $("#addQ").addEventListener("click", () => {
-  rows.push({ text: "", n: 2, answer: "", penalty: 1, penalties:{A:1,B:1,C:1,D:1}, imagePath: "" });
+  rows.push({ text: "", n: 2, answer: "", penalty: 1, penalties:{A:1,B:1,C:1,D:1}, timerSec:30, choiceColors:{...CHOICE_COLORS}, imagePath: "" });
   renderRows(); setDirty(true);
   const inputs = document.querySelectorAll('#qrows input[data-f="text"]');
   if (inputs.length) inputs[inputs.length - 1].focus();
@@ -295,7 +300,7 @@ $("#reload").addEventListener("click", () => { if (!dirty || confirm("編集中�
 $("#saveSetup").addEventListener("click", async () => {
   const teams = teamRows.map(t => ({ id: t.id, name: String(t.name || "").trim(), language: t.language === "en" ? "en" : "ja", key: t.key || randomTeamKey() }));
   const ranks = rankRows.map(r => ({ name: String(r.nameJa || r.name || "").trim(), nameJa: String(r.nameJa || r.name || "").trim(), nameEn: String(r.nameEn || r.name || "").trim(), color: r.color }));
-  const questions = rows.map(q => ({ text: String(q.text || "").trim(), n: clampN(q.n), answer: q.answer || "", penalty: clampInt(q.penalties?.[LETTERS.slice(0,clampN(q.n)).find(L=>L!==(q.answer||""))],0,MAX_PENALTY,1), penalties:Object.fromEntries(LETTERS.map(L=>[L,clampInt(q.penalties?.[L],0,MAX_PENALTY,clampInt(q.penalty,0,MAX_PENALTY,1))])), imagePath: String(q.imagePath||"") }));
+  const questions = rows.map(q => ({ text: String(q.text || "").trim(), n: clampN(q.n), answer: q.answer || "", penalty: clampInt(q.penalties?.[LETTERS.slice(0,clampN(q.n)).find(L=>L!==(q.answer||""))],0,MAX_PENALTY,1), penalties:Object.fromEntries(LETTERS.map(L=>[L,clampInt(q.penalties?.[L],0,MAX_PENALTY,clampInt(q.penalty,0,MAX_PENALTY,1))])), timerSec:clampInt(q.timerSec,0,600,30), choiceColors:Object.fromEntries(LETTERS.map(L=>[L,/^#[0-9a-f]{6}$/i.test(q.choiceColors?.[L]||"")?q.choiceColors[L]:CHOICE_COLORS[L]])), imagePath: String(q.imagePath||"") }));
   let i;
   if (!teams.length) return alert("チームが1つもありません");
   if ((i = teams.findIndex(t => !t.name)) >= 0) return alert("チーム「" + teams[i].id + "」の名前が未入力です");
@@ -310,7 +315,7 @@ $("#saveSetup").addEventListener("click", async () => {
   try {
     await Promise.all([
       db.ref("setup").set({ questions, timerSec, teams, ranks, titleImagePath, introSlides }),
-      db.ref("publicSetup").set({ timerSec, teams:teams.map(t=>({id:t.id,name:t.name,language:t.language})), ranks, questions:questions.map(q=>({text:q.text,n:q.n,penalty:q.penalty,penalties:q.penalties})) }),
+      db.ref("publicSetup").set({ timerSec, teams:teams.map(t=>({id:t.id,name:t.name,language:t.language})), ranks, questions:questions.map(q=>({text:q.text,n:q.n,penalty:q.penalty,penalties:q.penalties,timerSec:q.timerSec,choiceColors:q.choiceColors})) }),
       db.ref("teamKeys").set(Object.fromEntries(teams.map(t=>[t.id,t.key])))
     ]);
     await db.ref("game").update({ title: $("#title").value.trim() || defaults.title, total: questions.length });
@@ -359,7 +364,7 @@ function renderGame(g) {
   const miss = missingTimes(g);
   $("#state").innerHTML = '状態：<b class="gold">' + PHASE_LABEL[ph] + '</b>　' +
     (g.current ? '第' + g.current + '問「' + esc(g.question) + '」　回答済み ' + countConfirmed(g) + '/' + SETUP.teams.length +
-      '　登録正解：' + esc(q?.answer || "未登録") + '　失敗時↓' + (q ? q.penalty : 1) : '問題未選択') +
+      '　登録正解：' + esc(q?.answer || "未登録") + '　制限時間：' + (q ? q.timerSec : '-') + '秒' : '問題未選択') +
     '　<span class="timer" id="tm" style="font-size:20px;display:inline"></span>' +
     (miss.length ? '<br><span class="warn">⚠ 第' + miss.join("・") + '問の回答時間が記録されていません（司会・管理ページが古い app.js で動いていた可能性があります）</span>' : '');
 
