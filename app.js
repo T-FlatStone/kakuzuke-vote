@@ -4,7 +4,7 @@ firebase.initializeApp(C.firebaseConfig);
 const db = firebase.database();
 const TS = firebase.database.ServerValue.TIMESTAMP;   // Firebaseサーバー側の時刻
 const APP_VERSION = 11;
-const APP_BUILD = "11.30";
+const APP_BUILD = "11.32";
 const storage = firebase.storage ? firebase.storage() : null;
 
 const teamParam = (new URLSearchParams(location.search).get("team") || "").trim().toUpperCase();
@@ -21,7 +21,7 @@ const PHASE_LABEL = { lobby: "開始前", ready: "問題表示中", open: "回�
 const DEFAULT_RANK_NAMES = ["一流", "普通", "二流", "三流", "そっくりさん", "映す価値なし"];
 const DEFAULT_RANK_COLORS = ["#c9a227", "#3f6fc4", "#2f8f63", "#8a6a3b", "#7a4a9a", "#3a3a3a"];
 const MAX_TEAMS = 52, MAX_RANKS = 10, MAX_PENALTY = 10;
-const BEST_N = 4;   // 最終結果で発表する順位数
+const BEST_N = 3;   // 最終結果で発表する順位数
 
 // チームID：0→A, 25→Z, 26→AA …（投票URLの ?team= に使う）
 function teamIdAt(i) { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; }

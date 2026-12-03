@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.30">
+<link rel="stylesheet" href="style.css?v=11.32">
 <title>管理</title>
 </head>
 <body>
@@ -57,8 +57,8 @@
 
   <section class="card">
     <h2>問題と正解</h2>
-    <div class="tablewrap"><table>
-      <thead><tr><th>#</th><th>問題文</th><th>問題画像</th><th>選択肢</th><th>正解</th><th>制限時間</th><th>選択肢カラー</th><th>失敗時↓</th><th></th></tr></thead>
+    <div class="tablewrap"><table class="question-table">
+      <thead><tr><th>#</th><th class="question-text-col">問題文</th><th>問題画像</th><th>選択肢</th><th>正解</th><th>制限時間</th><th>選択肢カラー</th><th>失敗時↓</th><th></th></tr></thead>
       <tbody id="qrows"></tbody>
     </table></div>
     <div class="row" style="margin-top:10px">
@@ -112,7 +112,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
 <script>window.KAKUZUKE_PRIVATE = true;</script>
-<script src="app.js?v=11.30"></script>
+<script src="app.js?v=11.32"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 const ADMIN_UID = C.roles?.adminUid || "";
@@ -219,7 +219,7 @@ function renderRows() {
   $("#qrows").innerHTML = rows.map((q, i) => {
     const opts = '<option value="">未設定</option>' + LETTERS.slice(0, q.n).map(x => '<option value="' + x + '"' + (q.answer === x ? ' selected' : '') + '>' + x + '</option>').join("");
     return '<tr data-i="' + i + '"><td><b>第' + (i + 1) + '問</b></td>' +
-      '<td><input type="text" data-f="text" maxlength="80" value="' + esc(q.text) + '"></td>' +
+      '<td><input type="text" class="question-text-input" data-f="text" maxlength="80" value="' + esc(q.text) + '"></td>' +
       '<td><div class="asset-mini" data-qimg="' + i + '"></div><label class="ctrl sub asset-file">画像選択<input type="file" data-imgfile="' + i + '" accept="image/png,image/jpeg,image/webp" hidden></label> ' + (q.imagePath ? '<button type="button" class="ctrl danger" data-imgdel="' + i + '">削除</button>' : '') + '</td>' +
       '<td><select data-f="n"><option value="2"' + (q.n === 2 ? ' selected' : '') + '>A/B</option><option value="3"' + (q.n === 3 ? ' selected' : '') + '>A/B/C</option><option value="4"' + (q.n === 4 ? ' selected' : '') + '>A/B/C/D</option></select></td>' +
       '<td><select data-f="answer">' + opts + '</select></td>' +
