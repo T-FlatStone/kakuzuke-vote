@@ -164,3 +164,11 @@ body.screen-page .best .place.reveal-now{opacity:1;animation:rankReveal .55s eas
 .question-table th:nth-child(3),.question-table td:nth-child(3){min-width:135px}
 .question-table th:nth-child(4),.question-table td:nth-child(4),.question-table th:nth-child(5),.question-table td:nth-child(5){min-width:105px}
 @media(max-width:900px){.question-table .question-text-col,.question-table td:nth-child(2){min-width:280px;width:320px}.question-table .question-text-input{min-width:260px!important}}
+
+/* ===== v11.34 final standings ===== */
+body.screen-page .best{margin-bottom:12px}body.screen-page .best .place.reveal-now{animation:rankReveal .55s ease both}
+body.screen-page .remaining-ranks{margin-top:12px;border-top:2px solid #ffffff44;padding-top:10px}
+body.screen-page .remaining-ranks h2{font-size:clamp(20px,2.8vh,30px);margin:0 0 10px;color:#e7c55b}
+body.screen-page .remaining-row{display:grid;grid-template-columns:75px minmax(0,1fr) minmax(150px,auto) 115px;gap:12px;align-items:center;padding:7px 12px;border-bottom:1px solid #ffffff24;font-size:clamp(16px,2.1vh,23px)}
+body.screen-page .remaining-row .badge.bilingual{font-size:clamp(17px,2.2vh,24px)!important;padding:4px 9px!important;min-width:0!important;width:auto}
+body.screen-page .remaining-row b{overflow-wrap:anywhere}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.33">
+<link rel="stylesheet" href="style.css?v=11.34">
 <title>格付けチェック スクリーン</title>
 </head>
 <body class="screen-page">
@@ -19,7 +19,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11.33"></script>
+<script src="app.js?v=11.34"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 let finalShown = false;
@@ -64,6 +64,7 @@ function render(g) {
         return;
       }
       const best=toArr(rr.best).filter(x=>Number(x.place)<=3).sort((a,b)=>Number(b.place)-Number(a.place));
+      const remaining=toArr(rr.remaining).sort((a,b)=>Number(a.place)-Number(b.place));
       head.innerHTML='<div class="big gold">最終結果発表</div><p class="center muted">同じ格付けなら、回答時間の合計が短いチームが上位</p>';
       body.innerHTML='<div class="best" id="bestReveal"></div>';
       const reveal=document.querySelector("#bestReveal");
@@ -73,8 +74,14 @@ function render(g) {
         const x=best[i], row=document.createElement("div");
         row.className='place reveal-now'+(Number(x.place)===1?' p1':'');
         row.innerHTML='<span class="no">'+esc(x.place)+'位</span><span class="nm">'+esc(x.name)+'</span>'+rankBadge(x.rank)+'<span class="sec">合計 '+fmtSec(x.ms)+'</span>';
-        reveal.appendChild(row);
+        reveal.prepend(row);
         if(i+1<best.length) window._rankRevealTimer=setTimeout(()=>showOne(i+1),2500);
+        else window._rankRevealTimer=setTimeout(()=>{
+          if(!reveal.isConnected)return;
+          const lower=document.createElement("section");lower.className="remaining-ranks";
+          lower.innerHTML='<h2>4位以下 / Other Teams</h2>'+remaining.map(x=>'<div class="remaining-row"><span>'+esc(x.place)+'位</span><b>'+esc(x.name)+'</b>'+rankBadge(x.rank)+'<span>'+fmtSec(x.ms)+'</span></div>').join('');
+          body.appendChild(lower);
+        },1800);
       };
       clearTimeout(window._rankRevealTimer);
       window._rankRevealTimer=setTimeout(()=>showOne(0),700);

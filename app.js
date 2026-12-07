@@ -4,7 +4,7 @@ firebase.initializeApp(C.firebaseConfig);
 const db = firebase.database();
 const TS = firebase.database.ServerValue.TIMESTAMP;   // Firebaseサーバー側の時刻
 const APP_VERSION = 11;
-const APP_BUILD = "11.33";
+const APP_BUILD = "11.34";
 const storage = firebase.storage ? firebase.storage() : null;
 
 const teamParam = (new URLSearchParams(location.search).get("team") || "").trim().toUpperCase();
@@ -234,7 +234,8 @@ function publicGameFrom(g) {
 function publicResultsFrom(g) {
   const best=standings(g).filter(x=>x.place<=BEST_N).map(x=>({place:x.place,name:x.team.name,rank:SETUP.ranks[x.ri],ms:x.ms}));
   const groups=rankGroups(g).map(gr=>({rank:gr.rank,names:gr.teams.map(t=>t.name)}));
-  return {best,groups,sessionId:g.sessionId||"legacy",current:g.current||0,resultRev:g.stateRev||0};
+  const remaining=standings(g).filter(x=>x.place>BEST_N).map(x=>({place:x.place,name:x.team.name,rank:SETUP.ranks[x.ri],ms:x.ms}));
+  return {best,remaining,groups,sessionId:g.sessionId||"legacy",current:g.current||0,resultRev:g.stateRev||0};
 }
 let lastPublic="", publicSyncTimer=null, pendingPublicGame=null, publicSyncSeq=0;
 function syncPublic(g){
