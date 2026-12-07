@@ -4,7 +4,7 @@ firebase.initializeApp(C.firebaseConfig);
 const db = firebase.database();
 const TS = firebase.database.ServerValue.TIMESTAMP;   // Firebaseサーバー側の時刻
 const APP_VERSION = 11;
-const APP_BUILD = "11.32";
+const APP_BUILD = "11.33";
 const storage = firebase.storage ? firebase.storage() : null;
 
 const teamParam = (new URLSearchParams(location.search).get("team") || "").trim().toUpperCase();
@@ -271,6 +271,22 @@ function autoClose(g) {
 // Hostは /game 全体への書込み権限を持たないため、必ず許可済み子パスへ個別に書く。
 function writeGame(fields){ fields.stateRev=serverNow(); return Promise.all(Object.entries(fields).map(([path,value])=>db.ref("game/"+path).set(value))); }
 
+let autoCloseAllPending = false;
+async function autoCloseWhenAllConfirmed(g) {
+  if (autoCloseAllPending || g.phase !== "open" || phaseOf(g) !== "open" || !g.current || !SETUP.teams.length) return;
+  if (countConfirmed(g) !== SETUP.teams.length) return;
+  const q = g.current;
+  autoCloseAllPending = true;
+  try {
+    const result = await db.ref("game/phase").transaction(p => p === "open" ? "closed" : undefined);
+    if (result.committed) {
+      const times = SETUP.teams.map(t => Number(confirmOf(g,q,t.id)?.at)).filter(Number.isFinite);
+      const closedAt = times.length === SETUP.teams.length ? Math.max(...times) : serverNow();
+      await db.ref("game/closed/"+q).transaction(old => old == null ? closedAt : undefined);
+    }
+  } catch(e) { console.error("autoCloseWhenAllConfirmed",e); }
+  finally { autoCloseAllPending = false; }
+}
 const Ops = {
   goto(i) {
     const q = SETUP.questions[i - 1];
