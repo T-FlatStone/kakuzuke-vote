@@ -184,3 +184,8 @@ body.screen-page .final-all .place.top3-glow{border-color:#ffe36b;box-shadow:0 0
 body.screen-page .final-all .place.top3-glow.p1{border-color:#fff3a6;box-shadow:0 0 24px #ffdf38,0 0 52px #ffdf38aa,inset 0 0 20px #ffe76b66}
 @keyframes top3Pulse{from{filter:brightness(1);box-shadow:0 0 12px #ffd54b88,0 0 25px #ffd54b44}to{filter:brightness(1.2);box-shadow:0 0 24px #ffd54b,0 0 46px #ffd54baa}}
 @media(prefers-reduced-motion:reduce){body.screen-page .final-all .place.top3-glow{animation:none}}
+
+#adminStandingsSection[hidden]{display:none!important}
+.admin-standings-table{min-width:620px}
+.admin-standings-table td,.admin-standings-table th{padding:12px 14px;font-size:17px}
+.admin-standings-table td:first-child{font-size:22px;color:#e7c55b}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.35">
+<link rel="stylesheet" href="style.css?v=11.36">
 <title>管理</title>
 </head>
 <body>
@@ -100,6 +100,11 @@
     </div>
   </section>
 
+  <section class="card" id="adminStandingsSection" hidden>
+    <h2>全チーム順位（管理者のみ）</h2>
+    <p class="muted">ランク優先、同ランクは合計回答時間が短い順。完全同点は同順位。</p>
+    <div class="tablewrap"><table class="admin-standings-table"><thead><tr><th>順位</th><th>チーム名</th><th>現在ランク</th><th>合計回答時間</th></tr></thead><tbody id="adminStandingsRows"></tbody></table></div>
+  </section>
   <section class="card">
     <h2 id="teamsTitle">各チームの状況</h2>
     <p class="muted" style="font-size:13px" id="teamsNote"></p>
@@ -112,7 +117,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
 <script>window.KAKUZUKE_PRIVATE = true;</script>
-<script src="app.js?v=11.35"></script>
+<script src="app.js?v=11.36"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 const ADMIN_UID = C.roles?.adminUid || "";
@@ -376,6 +381,14 @@ function renderGame(g) {
 
   $("#manualAns").innerHTML = (g.choices || ["A", "B"]).map(L => '<button type="button" class="ctrl sub" data-ans="' + L + '">' + L + '</button>').join("");
 
+  const showStandings = ph === "rankboard" || ph === "final";
+  $("#adminStandingsSection").hidden = !showStandings;
+  if (showStandings) {
+    $("#adminStandingsRows").innerHTML = standings(g).map(x => {
+      const r = SETUP.ranks[x.ri];
+      return '<tr><td><b>'+x.place+'位</b></td><td>'+esc(x.team.name)+'</td><td>'+rankBadge(r)+'</td><td>'+fmtSec(x.ms)+'</td></tr>';
+    }).join("");
+  } else $("#adminStandingsRows").innerHTML = "";
   if (ph === "final") {
     // 最終結果になったら順位順＋回答時間の合計を表示
     $("#teamsTitle").textContent = "最終順位";
