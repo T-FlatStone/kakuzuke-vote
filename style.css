@@ -217,3 +217,11 @@ body.screen-page #screenContent #body{grid-column:1!important;grid-row:1!importa
 body.screen-page #rankSidebar:not([hidden]){grid-column:2!important;grid-row:1!important;display:grid!important;min-height:0!important;overflow:hidden!important}
 body.screen-page #screenContent #body>.teams{height:100%!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr))!important}
 body.screen-page #imageStage:not([hidden]){grid-row:1/-1!important;grid-column:1!important;z-index:5!important}
+
+/* v11.50 enforce 16:9 screen and right-side legend without relying on CSS class cascade */
+body.screen-page #screenApp:not([hidden]){width:min(100vw,calc(100vh * 16 / 9))!important;height:min(100vh,calc(100vw * 9 / 16))!important;max-width:none!important;grid-template-rows:minmax(145px,27%) minmax(0,1fr)!important}
+body.screen-page #screenContent.legend-on{grid-template-columns:minmax(0,1fr) minmax(220px,22%)!important}
+body.screen-page #screenContent #rankSidebar:not([hidden]){display:grid!important;grid-column:2!important;grid-row:1!important;width:100%!important;height:100%!important;background:#111119!important;border:2px solid #ffffff55!important;border-radius:12px!important;padding:10px!important;visibility:visible!important;opacity:1!important;z-index:3!important}
+body.screen-page #rankSidebar .legend-item{min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-bottom:1px solid #ffffff33!important}
+body.screen-page #rankSidebar .legend-pill{width:100%!important;min-height:45px!important;max-height:90%!important;border-radius:13px!important;padding:6px!important}
+body.screen-page #rankSidebar .legend-pill span{font-size:clamp(14px,1.9vh,24px)!important;font-weight:900!important;text-align:center!important}
