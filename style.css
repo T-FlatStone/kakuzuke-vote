@@ -238,3 +238,19 @@ body.screen-page #screenContent .team>.badge.bilingual>span,body.screen-page #sc
 body.screen-page #screenContent .rank-sidebar-pill{width:100%!important;min-width:0!important;max-width:100%!important}
 body.screen-page #screenContent .rank-sidebar-pill span{font-size:clamp(10px,1.35vh,16px)!important;line-height:1.1!important}
 body.screen-page #imageStage:not([hidden]){grid-column:1!important;grid-row:1 / -1!important;z-index:10!important}
+
+/* v11.44: reference layout, four-by-four board on left and rank legend on right */
+body.screen-page .wrap#screenApp{width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));margin:0 auto;grid-template-rows:minmax(155px,26%) minmax(0,1fr)!important}
+body.screen-page #screenContent[data-legend="on"]{grid-template-columns:minmax(0,1fr) clamp(190px,20%,310px)!important;gap:clamp(8px,1vw,16px)!important}
+body.screen-page #screenContent[data-legend="on"]>#body{grid-column:1!important;grid-row:1!important}
+body.screen-page #screenContent[data-legend="on"]>#rankSidebar{grid-column:2!important;grid-row:1!important}
+body.screen-page #rankSidebar:not([hidden]){display:grid!important;grid-template-rows:repeat(var(--rank-count,6),minmax(0,1fr));background:#111119;border:1px solid #7777;border-radius:6px;padding:clamp(8px,1vh,15px);gap:0}
+body.screen-page #rankSidebar .rank-sidebar-row{width:100%;padding:clamp(3px,.7vh,9px) 0;border-bottom:1px solid #ffffff2a}
+body.screen-page #rankSidebar .rank-sidebar-row:last-child{border-bottom:0}
+body.screen-page #rankSidebar .rank-sidebar-pill{width:100%!important;min-height:38px;max-height:65px;border-radius:14px;padding:5px 8px!important}
+body.screen-page #rankSidebar .rank-sidebar-pill span{font-size:clamp(12px,1.65vh,20px)!important;line-height:1.04!important;font-weight:900}
+body.screen-page #screenContent .team{grid-template-rows:minmax(0,auto) minmax(0,1fr) minmax(0,auto)!important}
+body.screen-page #screenContent .team>.badge.bilingual{border:2px solid #0005!important;border-radius:12px!important;width:94%!important;max-height:48px!important;font-size:clamp(12px,1.55vh,19px)!important}
+body.screen-page #screenContent .team>.badge.bilingual>span,body.screen-page #screenContent .team>.badge.bilingual>small{font-size:1em!important;line-height:1.05!important}
+body.screen-page #screenContent[data-legend="off"]{grid-template-columns:minmax(0,1fr)!important}
+body.screen-page #screenContent[data-legend="off"]>#body{grid-column:1!important}
