@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.38">
+<link rel="stylesheet" href="style.css?v=11.39">
 <title>管理</title>
 </head>
 <body>
@@ -124,7 +124,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
 <script>window.KAKUZUKE_PRIVATE = true;</script>
-<script src="app.js?v=11.38"></script>
+<script src="app.js?v=11.39"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 const ADMIN_UID = C.roles?.adminUid || "";
@@ -142,6 +142,8 @@ const $ = s => document.querySelector(s);
 let G = defaults;
 let teamRows = [], rankRows = [], rows = [], titleImagePath = "", introSlides = [];
 let dirty = false;
+function revealSettings(){return {fastMs:clampInt($("#revealFast").value,100,10000,500),slowMs:clampInt($("#revealSlow").value,300,20000,2200),slowTopN:clampInt($("#revealTopN").value,1,52,3),showRank:$("#showScreenRank").checked};}
+["revealFast","revealSlow","revealTopN","showScreenRank"].forEach(id=>$("#"+id).addEventListener("change",()=>setDirty(true)));
 
 function setDirty(v) { dirty = v; $("#dirty").textContent = v ? "未保存の変更があります" : ""; }
 const voteUrl = t => new URL("vote.html?team=" + encodeURIComponent(t.id) + "&key=" + encodeURIComponent(t.key), location.href).href;
@@ -299,6 +301,9 @@ function fillEditor(s, title) {
     titleImagePath = s.titleImagePath || "";
     introSlides = (s.introSlides||[]).slice();
   $("#timer").value = s.timerSec;
+  const rv=s.reveal||{fastMs:500,slowMs:2200,slowTopN:3,showRank:true};
+  $("#revealFast").value=rv.fastMs;$("#revealSlow").value=rv.slowMs;
+  $("#revealTopN").value=rv.slowTopN;$("#showScreenRank").checked=rv.showRank!==false;
   if (title != null) $("#title").value = title;
   renderTeams(); renderRanks(); renderRows(); renderTitleImage();
 }

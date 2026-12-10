@@ -4,7 +4,7 @@ firebase.initializeApp(C.firebaseConfig);
 const db = firebase.database();
 const TS = firebase.database.ServerValue.TIMESTAMP;   // Firebaseサーバー側の時刻
 const APP_VERSION = 11;
-const APP_BUILD = "11.38";
+const APP_BUILD = "11.39";
 const storage = firebase.storage ? firebase.storage() : null;
 
 const teamParam = (new URLSearchParams(location.search).get("team") || "").trim().toUpperCase();
@@ -56,6 +56,7 @@ function normalizeSetup(v) {
     titleImagePath: String(v.titleImagePath || ""),
     introSlides: toArr(v.introSlides).map(String).filter(Boolean),
     timerSec: clampInt(v.timerSec, 0, 600, 0),
+    reveal: {fastMs:clampInt(v.reveal?.fastMs,100,10000,500),slowMs:clampInt(v.reveal?.slowMs,300,20000,2200),slowTopN:clampInt(v.reveal?.slowTopN,1,52,3),showRank:v.reveal?.showRank !== false},
     teams: teams.length ? teams : defaultTeams(),
     ranks: ranks.length >= 2 ? ranks : defaultRanks()
   };
@@ -223,7 +224,7 @@ function publicGameFrom(g) {
   const ph = phaseOf(g), q = String(g.current || 0), confirmed = {}, ranks = {};
   SETUP.teams.forEach(t => { if (confirmOf(g,g.current,t.id)) confirmed[t.id]=true; ranks[t.id]=rankIndex(g,t.id); });
   const cq=SETUP.questions[(g.current||1)-1]||{};
-  const out={title:g.title,current:g.current,total:g.total,phase:ph,question:g.question,choices:g.choices||[],deadline:g.deadline||null,confirmed,rankIndexes:ranks,sessionId:g.sessionId||"legacy",introIndex:g.introIndex||0,stateRev:g.stateRev||0,choiceColors:cq.choiceColors||CHOICE_COLORS,timerSec:cq.timerSec??SETUP.timerSec,showRank:SETUP.reveal.showRank};
+  const out={title:g.title,current:g.current,total:g.total,phase:ph,question:g.question,choices:g.choices||[],deadline:g.deadline||null,confirmed,rankIndexes:ranks,sessionId:g.sessionId||"legacy",introIndex:g.introIndex||0,stateRev:g.stateRev||0,choiceColors:cq.choiceColors||CHOICE_COLORS,timerSec:cq.timerSec??SETUP.timerSec,showRank:(SETUP.reveal?.showRank !== false)};
   if(ph==="lobby" && SETUP.titleImagePath) out.imagePath=SETUP.titleImagePath;
   if(ph==="lobby" && SETUP.introSlides.length) out.nextImagePath=SETUP.introSlides[0];
   if(ph==="intro" && SETUP.introSlides.length){ const ii=Math.min(g.introIndex||0,SETUP.introSlides.length-1); out.imagePath=SETUP.introSlides[ii]; out.introCount=SETUP.introSlides.length; if(ii+1<SETUP.introSlides.length)out.nextImagePath=SETUP.introSlides[ii+1]; }
