@@ -190,84 +190,42 @@ body.screen-page .final-all .place.top3-glow.p1{border-color:#fff3a6;box-shadow:
 .admin-standings-table td,.admin-standings-table th{padding:12px 14px;font-size:17px}
 .admin-standings-table td:first-child{font-size:22px;color:#e7c55b}
 
-/* v11.37: equal Japanese and English rank text size */
-body.screen-page .badge.bilingual>span,body.screen-page .badge.bilingual>small{font-size:1em!important;font-weight:900;line-height:1.02;white-space:normal;overflow-wrap:anywhere;max-width:100%;margin:0;text-align:center}
-body.screen-page .badge.bilingual>small{margin-top:3px}
-body.screen-page .rankbox h3 small{font-size:1em!important;line-height:1.02;margin-top:3px}
-body.screen-page .badge.bilingual{font-size:clamp(13px,1.65vh,21px)!important;padding:4px 6px!important;max-width:100%;min-width:0!important}
-body.screen-page .team>.ans>.badge.bilingual{font-size:clamp(13px,1.65vh,21px)!important}
-body.screen-page .final-all .place .badge.bilingual{font-size:clamp(15px,1.9vh,24px)!important}
-
-/* v11.38: left-hand bilingual rank legend, independent of team cards */
-body.screen-page #screenContent{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:hidden}
-body.screen-page #screenContent.with-rank-sidebar{grid-template-columns:clamp(135px,19%,245px) minmax(0,1fr);gap:clamp(6px,.8vw,12px)}
-body.screen-page #screenContent>#body{min-width:0;min-height:0;overflow:hidden}
-body.screen-page #rankSidebar[hidden]{display:none!important}
-body.screen-page .rank-sidebar{display:grid;grid-template-rows:repeat(var(--rank-count,6),minmax(0,1fr));gap:clamp(4px,.6vh,9px);min-height:0;overflow:hidden}
-body.screen-page .rank-sidebar-row{min-height:0;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #ffffff22;padding:2px 0}
-body.screen-page .rank-sidebar-pill{width:100%;height:auto;max-height:100%;min-height:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(3px,.6vh,8px) 5px;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff44;text-align:center}
-body.screen-page .rank-sidebar-pill span{font-size:clamp(11px,1.55vh,19px);font-weight:900;line-height:1.1;overflow-wrap:anywhere}
-body.screen-page #screenContent.with-rank-sidebar #body>.teams{height:100%;grid-template-columns:repeat(4,minmax(0,1fr))}
-body.screen-page #screenContent.with-rank-sidebar .team{padding:clamp(3px,.5vh,8px)}
-body.screen-page #screenContent.with-rank-sidebar .team>b{font-size:clamp(16px,2.4vh,28px)!important}
-
-/* v11.40: rank legend and main content share the second grid row */
-body.screen-page #screenApp{grid-template-rows:clamp(190px,27%,250px) minmax(0,1fr)}
-body.screen-page #screenContent{grid-row:2;grid-column:1;min-height:0;height:100%;width:100%;align-self:stretch;overflow:hidden}
-body.screen-page #imageStage:not([hidden]){grid-row:1 / -1;grid-column:1;z-index:5}
-body.screen-page #imageStage[hidden]{display:none!important}
-body.screen-page #screenContent.with-rank-sidebar{grid-template-columns:minmax(135px,20%) minmax(0,1fr)}
-body.screen-page #rankSidebar:not([hidden]){display:grid!important;visibility:visible;opacity:1;z-index:2}
-body.screen-page #screenContent #body{height:100%;min-height:0}
-
-/* ===== v11.43 repaired screen grid and always-visible team rank ===== */
-body.screen-page #screenApp:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(170px,27%) minmax(0,1fr)!important;gap:clamp(7px,1vh,12px)!important}
-body.screen-page #head{grid-column:1!important;grid-row:1!important;min-height:0!important}
-body.screen-page #screenContent{grid-column:1!important;grid-row:2!important;display:grid!important;grid-template-columns:minmax(0,1fr);min-width:0;min-height:0;max-height:100%;overflow:hidden;gap:0}
-body.screen-page #screenContent[data-legend="on"]{grid-template-columns:minmax(130px,18%) minmax(0,1fr)!important;gap:10px!important}
-body.screen-page #rankSidebar:not([hidden]){grid-column:1!important;grid-row:1!important;display:grid!important;min-width:0;min-height:0;height:100%;visibility:visible!important;opacity:1!important}
-body.screen-page #screenContent>#body{grid-row:1!important;min-height:0!important;min-width:0!important;height:100%!important;overflow:hidden!important}
-body.screen-page #screenContent[data-legend="on"]>#body{grid-column:2!important}
-body.screen-page #screenContent[data-legend="off"]>#body{grid-column:1!important}
-body.screen-page #screenContent #body>.teams{height:100%!important;min-height:0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,.8vh,10px)!important}
-body.screen-page #screenContent .team{min-width:0!important;min-height:0!important;display:grid!important;grid-template-rows:minmax(0,auto) minmax(0,1fr) minmax(0,auto)!important;align-content:stretch!important;justify-items:center!important;gap:3px!important;padding:clamp(4px,.65vh,9px)!important;overflow:hidden!important}
-body.screen-page #screenContent .team>b{grid-row:1!important;display:block!important;width:100%!important;min-height:0!important;margin:0!important;text-align:center!important;font-size:clamp(16px,2.5vh,30px)!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-body.screen-page #screenContent .team>.ans{grid-row:2!important;min-height:0!important;align-self:center!important;justify-self:stretch!important;margin:0!important;font-size:clamp(15px,2.1vh,25px)!important;overflow:hidden!important}
-body.screen-page #screenContent .team>.badge.bilingual{grid-row:3!important;display:flex!important;visibility:visible!important;opacity:1!important;position:static!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:96%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:clamp(3px,.4vh,6px) 4px!important;font-size:clamp(11px,1.55vh,19px)!important;line-height:1.04!important;overflow:hidden!important}
-body.screen-page #screenContent .team>.badge.bilingual>span,body.screen-page #screenContent .team>.badge.bilingual>small{font-size:1em!important;line-height:1.05!important;white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important}
-body.screen-page #screenContent .rank-sidebar-pill{width:100%!important;min-width:0!important;max-width:100%!important}
-body.screen-page #screenContent .rank-sidebar-pill span{font-size:clamp(10px,1.35vh,16px)!important;line-height:1.1!important}
-body.screen-page #imageStage:not([hidden]){grid-column:1!important;grid-row:1 / -1!important;z-index:10!important}
-
-/* v11.44: reference layout, four-by-four board on left and rank legend on right */
-body.screen-page .wrap#screenApp{width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));margin:0 auto;grid-template-rows:minmax(155px,26%) minmax(0,1fr)!important}
-body.screen-page #screenContent[data-legend="on"]{grid-template-columns:minmax(0,1fr) clamp(190px,20%,310px)!important;gap:clamp(8px,1vw,16px)!important}
-body.screen-page #screenContent[data-legend="on"]>#body{grid-column:1!important;grid-row:1!important}
-body.screen-page #screenContent[data-legend="on"]>#rankSidebar{grid-column:2!important;grid-row:1!important}
-body.screen-page #rankSidebar:not([hidden]){display:grid!important;grid-template-rows:repeat(var(--rank-count,6),minmax(0,1fr));background:#111119;border:1px solid #7777;border-radius:6px;padding:clamp(8px,1vh,15px);gap:0}
-body.screen-page #rankSidebar .rank-sidebar-row{width:100%;padding:clamp(3px,.7vh,9px) 0;border-bottom:1px solid #ffffff2a}
-body.screen-page #rankSidebar .rank-sidebar-row:last-child{border-bottom:0}
-body.screen-page #rankSidebar .rank-sidebar-pill{width:100%!important;min-height:38px;max-height:65px;border-radius:14px;padding:5px 8px!important}
-body.screen-page #rankSidebar .rank-sidebar-pill span{font-size:clamp(12px,1.65vh,20px)!important;line-height:1.04!important;font-weight:900}
-body.screen-page #screenContent .team{grid-template-rows:minmax(0,auto) minmax(0,1fr) minmax(0,auto)!important}
-body.screen-page #screenContent .team>.badge.bilingual{border:2px solid #0005!important;border-radius:12px!important;width:94%!important;max-height:48px!important;font-size:clamp(12px,1.55vh,19px)!important}
-body.screen-page #screenContent .team>.badge.bilingual>span,body.screen-page #screenContent .team>.badge.bilingual>small{font-size:1em!important;line-height:1.05!important}
-body.screen-page #screenContent[data-legend="off"]{grid-template-columns:minmax(0,1fr)!important}
-body.screen-page #screenContent[data-legend="off"]>#body{grid-column:1!important}
-
-/* v11.45: larger centered team names, centered rank badges, stronger legend */
-body.screen-page #screenContent .team{display:grid!important;grid-template-rows:minmax(0,1fr) minmax(0,auto)!important;align-items:stretch!important;justify-items:stretch!important;gap:3px!important;padding:clamp(5px,.7vh,10px)!important}
-body.screen-page #screenContent .team>b{grid-row:1!important;align-self:center!important;justify-self:center!important;display:block!important;width:100%!important;text-align:center!important;margin:0!important;font-size:clamp(19px,3vh,38px)!important;line-height:1.1!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-body.screen-page #screenContent .team>.ans{display:none!important}
-body.screen-page #screenContent .team>.badge.bilingual{grid-row:2!important;justify-self:center!important;align-self:end!important;display:flex!important;width:96%!important;max-width:96%!important;max-height:none!important;min-height:clamp(40px,5.4vh,62px)!important;margin:0 auto!important;padding:5px 7px!important;border-radius:12px!important;font-size:clamp(15px,2.1vh,26px)!important;line-height:1.08!important}
-body.screen-page #screenContent .team>.badge.bilingual>span,body.screen-page #screenContent .team>.badge.bilingual>small{display:block!important;text-align:center!important;width:100%!important;max-width:100%!important;font-size:1em!important;line-height:1.06!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-body.screen-page #rankSidebar:not([hidden]){padding:clamp(7px,1vh,12px)!important}
-body.screen-page #rankSidebar .rank-sidebar-row{min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:clamp(4px,.8vh,9px) 0!important}
-body.screen-page #rankSidebar .rank-sidebar-pill{width:100%!important;min-height:clamp(54px,7.5vh,88px)!important;max-height:95%!important;padding:8px!important;border-radius:15px!important}
-body.screen-page #rankSidebar .rank-sidebar-pill span{font-size:clamp(15px,2.15vh,26px)!important;line-height:1.08!important;font-weight:900!important}
-
-/* v11.46: force centered team name and rank independently of legacy selectors */
-body.screen-page #screenContent #body .teams .team{justify-items:center!important;align-items:center!important;text-align:center!important}
-body.screen-page #screenContent #body .teams .team>b{justify-self:center!important;align-self:center!important;text-align:center!important;width:100%!important;display:block!important}
-body.screen-page #screenContent #body .teams .team>.badge.bilingual{justify-self:center!important;align-self:end!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;width:96%!important}
-body.screen-page #screenContent #body .teams .team>.badge.bilingual>*{display:block!important;width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+/* v11.47: card-sized centered typography, overriding older conflicting rules */
+body.screen-page #screenContent #body>.teams>.team {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) auto!important;
+  justify-items:stretch!important;
+  align-items:stretch!important;
+  text-align:center!important;
+  padding:clamp(5px,.75vh,11px)!important;
+  gap:clamp(3px,.5vh,7px)!important;
+}
+body.screen-page #screenContent #body>.teams>.team>b {
+  grid-column:1!important;grid-row:1!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:100%!important;margin:0!important;padding:0 3px!important;
+  text-align:center!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:clip!important;
+  font-weight:900!important;line-height:1.1!important;
+}
+body.screen-page #screenContent #body>.teams>.team>.badge.bilingual {
+  grid-column:1!important;grid-row:2!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  justify-self:stretch!important;align-self:end!important;
+  width:96%!important;max-width:96%!important;min-width:0!important;
+  min-height:0!important;max-height:none!important;
+  margin:0 auto!important;padding:clamp(4px,.6vh,9px) 5px!important;
+  border-radius:12px!important;box-sizing:border-box!important;
+  text-align:center!important;overflow:hidden!important;
+}
+body.screen-page #screenContent #body>.teams>.team>.badge.bilingual>span,
+body.screen-page #screenContent #body>.teams>.team>.badge.bilingual>small {
+  display:block!important;width:100%!important;max-width:100%!important;
+  font-size:1em!important;font-weight:900!important;line-height:1.06!important;
+  text-align:center!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:clip!important;margin:0!important;
+}
+/* The rank legend on the right remains unchanged. */

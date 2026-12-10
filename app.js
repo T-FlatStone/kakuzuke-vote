@@ -4,7 +4,7 @@ firebase.initializeApp(C.firebaseConfig);
 const db = firebase.database();
 const TS = firebase.database.ServerValue.TIMESTAMP;   // Firebaseサーバー側の時刻
 const APP_VERSION = 11;
-const APP_BUILD = "11.46";
+const APP_BUILD = "11.36";
 const storage = firebase.storage ? firebase.storage() : null;
 
 const teamParam = (new URLSearchParams(location.search).get("team") || "").trim().toUpperCase();
@@ -20,7 +20,6 @@ const PHASE_LABEL = { lobby: "開始前", ready: "問題表示中", open: "回�
 // ===== 初期値（管理画面で未設定のときに使う） =====
 const DEFAULT_RANK_NAMES = ["一流", "普通", "二流", "三流", "そっくりさん", "映す価値なし"];
 const DEFAULT_RANK_COLORS = ["#c9a227", "#3f6fc4", "#2f8f63", "#8a6a3b", "#7a4a9a", "#3a3a3a"];
-const DEFAULT_REVEAL = { fastMs: 500, slowMs: 2200, slowTopN: 3, showRank: true };
 const MAX_TEAMS = 52, MAX_RANKS = 10, MAX_PENALTY = 10;
 const BEST_N = 3;   // 最終結果で発表する順位数
 
@@ -56,7 +55,6 @@ function normalizeSetup(v) {
     titleImagePath: String(v.titleImagePath || ""),
     introSlides: toArr(v.introSlides).map(String).filter(Boolean),
     timerSec: clampInt(v.timerSec, 0, 600, 0),
-    reveal: {fastMs:clampInt(v.reveal?.fastMs,100,10000,500),slowMs:clampInt(v.reveal?.slowMs,300,20000,2200),slowTopN:clampInt(v.reveal?.slowTopN,1,52,3),showRank:v.reveal?.showRank !== false},
     teams: teams.length ? teams : defaultTeams(),
     ranks: ranks.length >= 2 ? ranks : defaultRanks()
   };
@@ -224,7 +222,7 @@ function publicGameFrom(g) {
   const ph = phaseOf(g), q = String(g.current || 0), confirmed = {}, ranks = {};
   SETUP.teams.forEach(t => { if (confirmOf(g,g.current,t.id)) confirmed[t.id]=true; ranks[t.id]=rankIndex(g,t.id); });
   const cq=SETUP.questions[(g.current||1)-1]||{};
-  const out={title:g.title,current:g.current,total:g.total,phase:ph,question:g.question,choices:g.choices||[],deadline:g.deadline||null,confirmed,rankIndexes:ranks,sessionId:g.sessionId||"legacy",introIndex:g.introIndex||0,stateRev:g.stateRev||0,choiceColors:cq.choiceColors||CHOICE_COLORS,timerSec:cq.timerSec??SETUP.timerSec,showRank:(SETUP.reveal?.showRank !== false)};
+  const out={title:g.title,current:g.current,total:g.total,phase:ph,question:g.question,choices:g.choices||[],deadline:g.deadline||null,confirmed,rankIndexes:ranks,sessionId:g.sessionId||"legacy",introIndex:g.introIndex||0,stateRev:g.stateRev||0,choiceColors:cq.choiceColors||CHOICE_COLORS,timerSec:cq.timerSec??SETUP.timerSec};
   if(ph==="lobby" && SETUP.titleImagePath) out.imagePath=SETUP.titleImagePath;
   if(ph==="lobby" && SETUP.introSlides.length) out.nextImagePath=SETUP.introSlides[0];
   if(ph==="intro" && SETUP.introSlides.length){ const ii=Math.min(g.introIndex||0,SETUP.introSlides.length-1); out.imagePath=SETUP.introSlides[ii]; out.introCount=SETUP.introSlides.length; if(ii+1<SETUP.introSlides.length)out.nextImagePath=SETUP.introSlides[ii+1]; }
@@ -237,7 +235,7 @@ function publicResultsFrom(g) {
   const best=standings(g).filter(x=>x.place<=BEST_N).map(x=>({place:x.place,name:x.team.name,rank:SETUP.ranks[x.ri],ms:x.ms}));
   const groups=rankGroups(g).map(gr=>({rank:gr.rank,names:gr.teams.map(t=>t.name)}));
   const remaining=standings(g).filter(x=>x.place>BEST_N).map(x=>({place:x.place,name:x.team.name,rank:SETUP.ranks[x.ri],ms:x.ms}));
-  return {best,remaining,groups,reveal:SETUP.reveal,sessionId:g.sessionId||"legacy",current:g.current||0,resultRev:g.stateRev||0};
+  return {best,remaining,groups,sessionId:g.sessionId||"legacy",current:g.current||0,resultRev:g.stateRev||0};
 }
 let lastPublic="", publicSyncTimer=null, pendingPublicGame=null, publicSyncSeq=0;
 function syncPublic(g){

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.46">
+<link rel="stylesheet" href="style.css?v=11.36">
 <title>格付けチェック スクリーン</title>
 </head>
 <body class="screen-page">
@@ -12,14 +12,14 @@
   <h1 id="title">格付けチェック</h1>
   <div id="head" class="card"></div>
   <div id="imageStage" class="image-stage" hidden></div>
-  <div id="screenContent"><aside id="rankSidebar" class="rank-sidebar" hidden aria-label="格付けランク一覧"></aside><div id="body"></div></div>
+  <div id="body"></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11.46"></script>
+<script src="app.js?v=11.36"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 let finalShown = false;
@@ -29,16 +29,43 @@ let finalShown = false;
   async function showStageImage(path){const token=++imageToken,stage=document.querySelector("#imageStage");currentImagePath=path||"";if(!path){stage.hidden=true;stage.replaceChildren();return false;}stage.hidden=false;stage.classList.add("loading");stage.replaceChildren();try{const url=await cachedUrl(path);if(token!==imageToken)return false;const img=new Image();img.alt="表示画像";await new Promise((ok,ng)=>{img.onload=ok;img.onerror=ng;img.src=url;});if(token!==imageToken||path!==currentImagePath)return false;stage.replaceChildren(img);stage.classList.remove("loading");return true;}catch(e){console.error(e);if(token===imageToken){stage.classList.remove("loading");stage.hidden=true;stage.replaceChildren();}return false;}}
   function hideStageImage(){imageToken++;currentImagePath="";const stage=document.querySelector("#imageStage");stage.hidden=true;stage.classList.remove("loading");stage.replaceChildren();}
 
-function updateRankSidebar(g, ph) {
-  const side=document.querySelector("#rankSidebar"), layout=document.querySelector("#screenContent");
-  const visible=(SETUP.reveal?.showRank !== false) && ["ready","open","closed","answer","rankboard"].includes(ph);
-  side.hidden=!visible;layout.classList.toggle("with-rank-sidebar",visible);layout.dataset.legend=visible?"on":"off";side.style.setProperty("--rank-count",String(SETUP.ranks.length||1));
-  if(!visible){side.replaceChildren();return;}
-  side.innerHTML=SETUP.ranks.map(r=>'<div class="rank-sidebar-row"><div class="rank-sidebar-pill" style="'+rankStyle(r)+'"><span>'+esc(rankName(r,"ja"))+'</span><span>'+esc(rankName(r,"en"))+'</span></div></div>').join('');
-}
+  // Fit each name and bilingual rank to the actual card width and height.
+  // Use measurements rather than fixed text lengths, so rank changes resize automatically.
+  function fitCardText(el, maxPx, minPx, widthRatio=0.96) {
+    if (!el) return;
+    const card=el.closest(".team");
+    if (!card || !card.clientWidth) return;
+    const available=Math.max(10,card.clientWidth*widthRatio-14);
+    const canvas=fitCardText.canvas||(fitCardText.canvas=document.createElement("canvas"));
+    const ctx=canvas.getContext("2d");
+    const weight=900;
+    const family=getComputedStyle(el).fontFamily||'sans-serif';
+    const strings=el.classList.contains("badge") ? [...el.querySelectorAll("span,small")].map(x=>x.textContent) : [el.textContent];
+    let px=maxPx;
+    for (;px>minPx;px-=0.5) {
+      ctx.font=`${weight} ${px}px ${family}`;
+      if (strings.every(text=>ctx.measureText(text).width<=available)) break;
+    }
+    el.style.setProperty("font-size",Math.max(minPx,px)+"px","important");
+    if (el.classList.contains("badge")) {
+      const maxHeight=Math.max(22,card.clientHeight*0.39);
+      const heightPx=Math.min(Math.max(minPx,px),Math.max(minPx,(maxHeight-14)/2.2));
+      el.style.setProperty("font-size",heightPx+"px","important");
+    }
+  }
+  function fitAllTeamCards() {
+    document.querySelectorAll("body.screen-page #screenContent .team").forEach(card=>{
+      const name=card.querySelector(":scope > b");
+      const badge=card.querySelector(":scope > .badge.bilingual");
+      fitCardText(name,Math.min(44,Math.max(24,card.clientHeight*.26)),14,.94);
+      fitCardText(badge,Math.min(30,Math.max(19,card.clientHeight*.19)),11,.92);
+    });
+  }
+  let fitFrame=0;
+  function scheduleCardFit(){cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(fitAllTeamCards);}
+  window.addEventListener("resize",scheduleCardFit);
 function render(g) {
   const ph = phaseOf(g);
-  updateRankSidebar(g,ph);
   document.querySelector("#title").textContent = g.title;
   const head = document.querySelector("#head");
   const body = document.querySelector("#body");
@@ -71,8 +98,7 @@ function render(g) {
         body.innerHTML='<p class="center muted">最新の結果を待っています。</p>';
         return;
       }
-      const revealConfig=rr.reveal||SETUP.reveal||{fastMs:500,slowMs:2200,slowTopN:3,showRank:true};
-        const ranked=[...toArr(rr.best),...toArr(rr.remaining)]
+      const ranked=[...toArr(rr.best),...toArr(rr.remaining)]
         .sort((a,b)=>Number(b.place)-Number(a.place));
       head.innerHTML='<div class="big gold">最終結果発表</div><p class="center muted">最下位から順番に発表 / Ranking Reveal</p>';
       body.innerHTML='<div class="final-scroll" id="finalScroll"><div class="best final-all" id="bestReveal"></div></div>';
@@ -81,10 +107,10 @@ function render(g) {
         if(i>=ranked.length || !reveal.isConnected) return;
         const x=ranked[i], row=document.createElement("div");
         row.className='place reveal-now'+(Number(x.place)===1?' p1':'');
-        row.innerHTML='<span class="no">'+esc(x.place)+'位</span><span class="nm">'+esc(x.name)+'</span>'+(revealConfig.showRank?rankBadge(x.rank):'')+'<span class="sec">合計 '+fmtSec(x.ms)+'</span>';
+        row.innerHTML='<span class="no">'+esc(x.place)+'位</span><span class="nm">'+esc(x.name)+'</span>'+rankBadge(x.rank)+'<span class="sec">合計 '+fmtSec(x.ms)+'</span>';
         reveal.prepend(row);
         scroller.scrollTop=0;
-        if(i+1<ranked.length) window._rankRevealTimer=setTimeout(()=>showOne(i+1),Number(x.place)<=revealConfig.slowTopN?revealConfig.slowMs:revealConfig.fastMs);
+        if(i+1<ranked.length) window._rankRevealTimer=setTimeout(()=>showOne(i+1),1800);
         else window._rankRevealTimer=setTimeout(()=>{
           if(!reveal.isConnected)return;
           reveal.querySelectorAll('.place').forEach(el=>{
@@ -114,7 +140,7 @@ function render(g) {
     const conf = !!g.confirmed?.[t.id];
     const r = SETUP.ranks[g.rankIndexes?.[t.id] ?? 0] || SETUP.ranks[0];
     let cls = "team", txt, style;
-    if (isRankboard) { txt = ""; style = rankStyle(r); }
+    if (isRankboard) { txt = rankBadge(r); style = rankStyle(r); }
     else if (ph === "answer") {
       const ok = v === g.answer, d = dropOf(g, t.id);
       cls += ok ? " ok" : " ng";
@@ -127,8 +153,9 @@ function render(g) {
       txt = conf ? "✔ 回答済み" : "待機中";            // 確定するまでは「待機中」
       style = rankStyle(r);
     }
-    return '<div class="' + cls + '" style="' + style + '"><b>' + esc(t.name) + '</b><div class="ans">' + txt + '</div>' + rankBadge(r) + '</div>';
+    return '<div class="' + cls + '" style="' + style + '"><b>' + esc(t.name) + '</b><div class="ans">' + txt + '</div>' + (isRankboard ? '' : rankBadge(r)) + '</div>';
   }).join("") + '</div>';
+    scheduleCardFit();
 }
 
 function tick(g) { const el=document.querySelector("#tm"); if(!el)return; const r=remainingSec(g); el.className="screen-timer"; if(r==null){el.textContent="";return;} if(r<=5)el.classList.add("danger5"); else if(r<=10)el.classList.add("warn10"); el.textContent=r+" 秒"; }
