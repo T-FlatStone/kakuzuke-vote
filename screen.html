@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.40">
+<link rel="stylesheet" href="style.css?v=11.42">
 <title>格付けチェック スクリーン</title>
 </head>
 <body class="screen-page">
@@ -19,7 +19,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11.40"></script>
+<script src="app.js?v=11.42"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 let finalShown = false;
@@ -38,6 +38,7 @@ function updateRankSidebar(g, ph) {
 }
 function render(g) {
   const ph = phaseOf(g);
+  updateRankSidebar(g,ph);
   document.querySelector("#title").textContent = g.title;
   const head = document.querySelector("#head");
   const body = document.querySelector("#body");
@@ -126,7 +127,7 @@ function render(g) {
       txt = conf ? "✔ 回答済み" : "待機中";            // 確定するまでは「待機中」
       style = rankStyle(r);
     }
-    return '<div class="' + cls + '" style="' + style + '"><b>' + esc(t.name) + '</b><div class="ans">' + txt + '</div>' + '' + '</div>';
+    return '<div class="' + cls + '" style="' + style + '"><b>' + esc(t.name) + '</b><div class="ans">' + txt + '</div>' + rankBadge(r) + '</div>';
   }).join("") + '</div>';
 }
 
