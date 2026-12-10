@@ -210,3 +210,12 @@ body.screen-page .rank-sidebar-pill span{font-size:clamp(11px,1.55vh,19px);font-
 body.screen-page #screenContent.with-rank-sidebar #body>.teams{height:100%;grid-template-columns:repeat(4,minmax(0,1fr))}
 body.screen-page #screenContent.with-rank-sidebar .team{padding:clamp(3px,.5vh,8px)}
 body.screen-page #screenContent.with-rank-sidebar .team>b{font-size:clamp(16px,2.4vh,28px)!important}
+
+/* v11.40: rank legend and main content share the second grid row */
+body.screen-page #screenApp{grid-template-rows:clamp(190px,27%,250px) minmax(0,1fr)}
+body.screen-page #screenContent{grid-row:2;grid-column:1;min-height:0;height:100%;width:100%;align-self:stretch;overflow:hidden}
+body.screen-page #imageStage:not([hidden]){grid-row:1 / -1;grid-column:1;z-index:5}
+body.screen-page #imageStage[hidden]{display:none!important}
+body.screen-page #screenContent.with-rank-sidebar{grid-template-columns:minmax(135px,20%) minmax(0,1fr)}
+body.screen-page #rankSidebar:not([hidden]){display:grid!important;visibility:visible;opacity:1;z-index:2}
+body.screen-page #screenContent #body{height:100%;min-height:0}

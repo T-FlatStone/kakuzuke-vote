@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.39">
+<link rel="stylesheet" href="style.css?v=11.40">
 <title>格付けチェック スクリーン</title>
 </head>
 <body class="screen-page">
@@ -19,7 +19,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11.39"></script>
+<script src="app.js?v=11.40"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 let finalShown = false;
@@ -31,7 +31,7 @@ let finalShown = false;
 
 function updateRankSidebar(g, ph) {
   const side=document.querySelector("#rankSidebar"), layout=document.querySelector("#screenContent");
-  const visible=g.showRank!==false && ["ready","open","closed","answer","rankboard"].includes(ph);
+  const visible=SETUP.reveal?.showRank!==false && ["ready","open","closed","answer","rankboard"].includes(ph);
   side.hidden=!visible;layout.classList.toggle("with-rank-sidebar",visible);side.style.setProperty("--rank-count",String(SETUP.ranks.length||1));
   if(!visible){side.replaceChildren();return;}
   side.innerHTML=SETUP.ranks.map(r=>'<div class="rank-sidebar-row"><div class="rank-sidebar-pill" style="'+rankStyle(r)+'"><span>'+esc(rankName(r,"ja"))+'</span><span>'+esc(rankName(r,"en"))+'</span></div></div>').join('');
