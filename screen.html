@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.37">
+<link rel="stylesheet" href="style.css?v=11.38">
 <title>格付けチェック スクリーン</title>
 </head>
 <body class="screen-page">
@@ -12,14 +12,14 @@
   <h1 id="title">格付けチェック</h1>
   <div id="head" class="card"></div>
   <div id="imageStage" class="image-stage" hidden></div>
-  <div id="body"></div>
+  <div id="screenContent"><aside id="rankSidebar" class="rank-sidebar" hidden aria-label="格付けランク一覧"></aside><div id="body"></div></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11.37"></script>
+<script src="app.js?v=11.38"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 let finalShown = false;
@@ -29,6 +29,13 @@ let finalShown = false;
   async function showStageImage(path){const token=++imageToken,stage=document.querySelector("#imageStage");currentImagePath=path||"";if(!path){stage.hidden=true;stage.replaceChildren();return false;}stage.hidden=false;stage.classList.add("loading");stage.replaceChildren();try{const url=await cachedUrl(path);if(token!==imageToken)return false;const img=new Image();img.alt="表示画像";await new Promise((ok,ng)=>{img.onload=ok;img.onerror=ng;img.src=url;});if(token!==imageToken||path!==currentImagePath)return false;stage.replaceChildren(img);stage.classList.remove("loading");return true;}catch(e){console.error(e);if(token===imageToken){stage.classList.remove("loading");stage.hidden=true;stage.replaceChildren();}return false;}}
   function hideStageImage(){imageToken++;currentImagePath="";const stage=document.querySelector("#imageStage");stage.hidden=true;stage.classList.remove("loading");stage.replaceChildren();}
 
+function updateRankSidebar(g, ph) {
+  const side=document.querySelector("#rankSidebar"), layout=document.querySelector("#screenContent");
+  const visible=g.showRank!==false && ["ready","open","closed","answer","rankboard"].includes(ph);
+  side.hidden=!visible;layout.classList.toggle("with-rank-sidebar",visible);side.style.setProperty("--rank-count",String(SETUP.ranks.length||1));
+  if(!visible){side.replaceChildren();return;}
+  side.innerHTML=SETUP.ranks.map(r=>'<div class="rank-sidebar-row"><div class="rank-sidebar-pill" style="'+rankStyle(r)+'"><span>'+esc(rankName(r,"ja"))+'</span><span>'+esc(rankName(r,"en"))+'</span></div></div>').join('');
+}
 function render(g) {
   const ph = phaseOf(g);
   document.querySelector("#title").textContent = g.title;
@@ -106,7 +113,7 @@ function render(g) {
     const conf = !!g.confirmed?.[t.id];
     const r = SETUP.ranks[g.rankIndexes?.[t.id] ?? 0] || SETUP.ranks[0];
     let cls = "team", txt, style;
-    if (isRankboard) { txt = g.showRank===false ? "" : rankBadge(r); style = rankStyle(r); }
+    if (isRankboard) { txt = ""; style = rankStyle(r); }
     else if (ph === "answer") {
       const ok = v === g.answer, d = dropOf(g, t.id);
       cls += ok ? " ok" : " ng";
@@ -119,7 +126,7 @@ function render(g) {
       txt = conf ? "✔ 回答済み" : "待機中";            // 確定するまでは「待機中」
       style = rankStyle(r);
     }
-    return '<div class="' + cls + '" style="' + style + '"><b>' + esc(t.name) + '</b><div class="ans">' + txt + '</div>' + (isRankboard || g.showRank===false ? '' : rankBadge(r)) + '</div>';
+    return '<div class="' + cls + '" style="' + style + '"><b>' + esc(t.name) + '</b><div class="ans">' + txt + '</div>' + '' + '</div>';
   }).join("") + '</div>';
 }
 
