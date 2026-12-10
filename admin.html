@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.36">
+<link rel="stylesheet" href="style.css?v=11.48">
 <title>管理</title>
 </head>
 <body>
@@ -29,6 +29,12 @@
     </div>
   </section>
 
+  <section class="card"><h2>スクリーン・最終結果の演出設定</h2>
+    <div class="row"><label>高速送り（ms） <input id="revealFast" type="number" min="100" max="10000" value="500" style="width:105px"></label>
+    <label>ゆっくり送り（ms） <input id="revealSlow" type="number" min="300" max="20000" value="2200" style="width:105px"></label>
+    <label>上位何位からゆっくり <input id="revealTopN" type="number" min="1" max="52" value="3" style="width:80px"> 位</label>
+    <label><input id="showScreenRank" type="checkbox" checked> スクリーン右側のランク一覧を表示</label></div>
+  </section>
   <section class="card">
     <h2>チーム</h2>
     <div class="row">
@@ -117,7 +123,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
 <script>window.KAKUZUKE_PRIVATE = true;</script>
-<script src="app.js?v=11.36"></script>
+<script src="app.js?v=11.48"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 const ADMIN_UID = C.roles?.adminUid || "";
@@ -135,6 +141,8 @@ const $ = s => document.querySelector(s);
 let G = defaults;
 let teamRows = [], rankRows = [], rows = [], titleImagePath = "", introSlides = [];
 let dirty = false;
+function revealSettings(){return {fastMs:clampInt($("#revealFast").value,100,10000,500),slowMs:clampInt($("#revealSlow").value,300,20000,2200),slowTopN:clampInt($("#revealTopN").value,1,52,3),showRank:$("#showScreenRank").checked};}
+["revealFast","revealSlow","revealTopN","showScreenRank"].forEach(id=>$("#"+id).addEventListener("change",()=>setDirty(true)));
 
 function setDirty(v) { dirty = v; $("#dirty").textContent = v ? "未保存の変更があります" : ""; }
 const voteUrl = t => new URL("vote.html?team=" + encodeURIComponent(t.id) + "&key=" + encodeURIComponent(t.key), location.href).href;
@@ -319,12 +327,12 @@ $("#saveSetup").addEventListener("click", async () => {
   $("#dirty").textContent = "保存中...";
   try {
     await Promise.all([
-      db.ref("setup").set({ questions, timerSec, teams, ranks, titleImagePath, introSlides }),
-      db.ref("publicSetup").set({ timerSec, teams:teams.map(t=>({id:t.id,name:t.name,language:t.language})), ranks, questions:questions.map(q=>({text:q.text,n:q.n,penalty:q.penalty,penalties:q.penalties,timerSec:q.timerSec,choiceColors:q.choiceColors})) }),
+      db.ref("setup").set({ questions, timerSec, teams, ranks, titleImagePath, introSlides, reveal:revealSettings() }),
+      db.ref("publicSetup").set({ timerSec, reveal:revealSettings(), teams:teams.map(t=>({id:t.id,name:t.name,language:t.language})), ranks, questions:questions.map(q=>({text:q.text,n:q.n,penalty:q.penalty,penalties:q.penalties,timerSec:q.timerSec,choiceColors:q.choiceColors})) }),
       db.ref("teamKeys").set(Object.fromEntries(teams.map(t=>[t.id,t.key])))
     ]);
     await db.ref("game").update({ title: $("#title").value.trim() || defaults.title, total: questions.length });
-    fillEditor({ questions, timerSec, teams, ranks, titleImagePath, introSlides });
+    fillEditor({ questions, timerSec, teams, ranks, titleImagePath, introSlides, reveal:revealSettings() });
     setDirty(false);
     $("#dirty").textContent = "✔ 保存しました";
     setTimeout(() => { if (!dirty) $("#dirty").textContent = ""; }, 3000);
@@ -339,7 +347,7 @@ $("#saveSetup").addEventListener("click", async () => {
 });
 
 $("#exportJ").addEventListener("click", () => {
-  const data = { title: $("#title").value, titleImagePath, introSlides, timerSec: clampInt($("#timer").value, 0, 600, 0), teams: teamRows, ranks: rankRows, questions: rows };
+  const data = { title: $("#title").value, titleImagePath, introSlides, reveal:revealSettings(), timerSec: clampInt($("#timer").value, 0, 600, 0), teams: teamRows, ranks: rankRows, questions: rows };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   const d = new Date(); const z = n => String(n).padStart(2,"0");

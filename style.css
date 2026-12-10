@@ -190,42 +190,21 @@ body.screen-page .final-all .place.top3-glow.p1{border-color:#fff3a6;box-shadow:
 .admin-standings-table td,.admin-standings-table th{padding:12px 14px;font-size:17px}
 .admin-standings-table td:first-child{font-size:22px;color:#e7c55b}
 
-/* v11.47: card-sized centered typography, overriding older conflicting rules */
-body.screen-page #screenContent #body>.teams>.team {
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:minmax(0,1fr) auto!important;
-  justify-items:stretch!important;
-  align-items:stretch!important;
-  text-align:center!important;
-  padding:clamp(5px,.75vh,11px)!important;
-  gap:clamp(3px,.5vh,7px)!important;
-}
-body.screen-page #screenContent #body>.teams>.team>b {
-  grid-column:1!important;grid-row:1!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  height:100%!important;margin:0!important;padding:0 3px!important;
-  text-align:center!important;white-space:nowrap!important;
-  overflow:hidden!important;text-overflow:clip!important;
-  font-weight:900!important;line-height:1.1!important;
-}
-body.screen-page #screenContent #body>.teams>.team>.badge.bilingual {
-  grid-column:1!important;grid-row:2!important;
-  display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:center!important;
-  justify-self:stretch!important;align-self:end!important;
-  width:96%!important;max-width:96%!important;min-width:0!important;
-  min-height:0!important;max-height:none!important;
-  margin:0 auto!important;padding:clamp(4px,.6vh,9px) 5px!important;
-  border-radius:12px!important;box-sizing:border-box!important;
-  text-align:center!important;overflow:hidden!important;
-}
-body.screen-page #screenContent #body>.teams>.team>.badge.bilingual>span,
-body.screen-page #screenContent #body>.teams>.team>.badge.bilingual>small {
-  display:block!important;width:100%!important;max-width:100%!important;
-  font-size:1em!important;font-weight:900!important;line-height:1.06!important;
-  text-align:center!important;white-space:nowrap!important;
-  overflow:hidden!important;text-overflow:clip!important;margin:0!important;
-}
-/* The rank legend on the right remains unchanged. */
+/* v11.48 restore the right-hand legend and preserve card auto-fit */
+body.screen-page #screenApp:not([hidden]){display:grid!important;grid-template-rows:clamp(170px,27%,250px) minmax(0,1fr)!important}
+body.screen-page #screenContent{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;min-height:0;overflow:hidden;gap:10px}
+body.screen-page #screenContent.legend-on{grid-template-columns:minmax(0,1fr) clamp(180px,20%,310px)}
+body.screen-page #screenContent #body{min-width:0;min-height:0;height:100%;overflow:hidden}
+body.screen-page #screenContent #body>.teams{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+body.screen-page #rankSidebar[hidden]{display:none!important}
+body.screen-page #rankSidebar{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));min-height:0;overflow:hidden;background:#101018;border:1px solid #ffffff55;padding:8px;border-radius:8px}
+body.screen-page .legend-item{display:flex;align-items:center;justify-content:center;min-height:0;border-bottom:1px solid #ffffff33;padding:4px 0}
+body.screen-page .legend-item:last-child{border-bottom:0}
+body.screen-page .legend-pill{width:100%;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:45px;max-height:95%;padding:6px;text-align:center}
+body.screen-page .legend-pill span{font-size:clamp(13px,1.9vh,22px);font-weight:900;line-height:1.1}
+body.screen-page #screenContent .team{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;justify-items:stretch!important;align-items:stretch!important;text-align:center!important}
+body.screen-page #screenContent .team>b{display:flex!important;align-items:center!important;justify-content:center!important;grid-row:1!important;width:100%!important;height:100%!important;min-width:0!important;text-align:center!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important}
+body.screen-page #screenContent .team>.ans{display:none!important}
+body.screen-page #screenContent .team>.badge.bilingual{grid-row:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:96%!important;max-width:96%!important;margin:0 auto!important;padding:5px!important;border-radius:12px!important;min-width:0!important}
+body.screen-page #screenContent .team>.badge.bilingual>span,body.screen-page #screenContent .team>.badge.bilingual>small{font-size:1em!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;max-width:100%!important;text-align:center!important}
+body.screen-page #imageStage:not([hidden]){grid-row:1/-1;grid-column:1;z-index:5}
