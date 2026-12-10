@@ -208,3 +208,12 @@ body.screen-page #screenContent .team>.ans{display:none!important}
 body.screen-page #screenContent .team>.badge.bilingual{grid-row:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:96%!important;max-width:96%!important;margin:0 auto!important;padding:5px!important;border-radius:12px!important;min-width:0!important}
 body.screen-page #screenContent .team>.badge.bilingual>span,body.screen-page #screenContent .team>.badge.bilingual>small{font-size:1em!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;max-width:100%!important;text-align:center!important}
 body.screen-page #imageStage:not([hidden]){grid-row:1/-1;grid-column:1;z-index:5}
+
+body.screen-page #screenApp:not([hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:clamp(170px,27%,250px) minmax(0,1fr)!important}
+body.screen-page #head{grid-column:1!important;grid-row:1!important}
+body.screen-page #screenContent{grid-column:1!important;grid-row:2!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important;min-width:0!important;overflow:hidden!important;gap:10px!important}
+body.screen-page #screenContent.legend-on{grid-template-columns:minmax(0,1fr) clamp(180px,20%,310px)!important}
+body.screen-page #screenContent #body{grid-column:1!important;grid-row:1!important;min-height:0!important;min-width:0!important;height:100%!important;overflow:hidden!important}
+body.screen-page #rankSidebar:not([hidden]){grid-column:2!important;grid-row:1!important;display:grid!important;min-height:0!important;overflow:hidden!important}
+body.screen-page #screenContent #body>.teams{height:100%!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr))!important}
+body.screen-page #imageStage:not([hidden]){grid-row:1/-1!important;grid-column:1!important;z-index:5!important}

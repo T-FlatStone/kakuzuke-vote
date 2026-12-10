@@ -4,7 +4,7 @@ firebase.initializeApp(C.firebaseConfig);
 const db = firebase.database();
 const TS = firebase.database.ServerValue.TIMESTAMP;   // Firebaseサーバー側の時刻
 const APP_VERSION = 11;
-const APP_BUILD = "11.48";
+const APP_BUILD = "11.49";
 const storage = firebase.storage ? firebase.storage() : null;
 
 const teamParam = (new URLSearchParams(location.search).get("team") || "").trim().toUpperCase();
@@ -55,6 +55,7 @@ function normalizeSetup(v) {
     titleImagePath: String(v.titleImagePath || ""),
     introSlides: toArr(v.introSlides).map(String).filter(Boolean),
     timerSec: clampInt(v.timerSec, 0, 600, 0),
+    reveal:{fastMs:clampInt(v.reveal?.fastMs,100,10000,500),slowMs:clampInt(v.reveal?.slowMs,300,20000,2200),slowTopN:clampInt(v.reveal?.slowTopN,1,52,3),showRank:v.reveal?.showRank!==false},
     teams: teams.length ? teams : defaultTeams(),
     ranks: ranks.length >= 2 ? ranks : defaultRanks()
   };
