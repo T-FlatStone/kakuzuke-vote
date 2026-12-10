@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=11.50">
+<link rel="stylesheet" href="style.css?v=11.51">
 <title>格付けチェック スクリーン</title>
 </head>
 <body class="screen-page">
@@ -19,7 +19,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11.50"></script>
+<script src="app.js?v=11.51"></script>
 <script>
 if (typeof APP_VERSION === "undefined" || APP_VERSION < 11) alert("app.js が古いバージョンです。最新の app.js をアップロードして Ctrl+F5 で再読み込みしてください。");
 let finalShown = false;
@@ -29,6 +29,23 @@ let finalShown = false;
   async function showStageImage(path){const token=++imageToken,stage=document.querySelector("#imageStage");currentImagePath=path||"";if(!path){stage.hidden=true;stage.replaceChildren();return false;}stage.hidden=false;stage.classList.add("loading");stage.replaceChildren();try{const url=await cachedUrl(path);if(token!==imageToken)return false;const img=new Image();img.alt="表示画像";await new Promise((ok,ng)=>{img.onload=ok;img.onerror=ng;img.src=url;});if(token!==imageToken||path!==currentImagePath)return false;stage.replaceChildren(img);stage.classList.remove("loading");return true;}catch(e){console.error(e);if(token===imageToken){stage.classList.remove("loading");stage.hidden=true;stage.replaceChildren();}return false;}}
   function hideStageImage(){imageToken++;currentImagePath="";const stage=document.querySelector("#imageStage");stage.hidden=true;stage.classList.remove("loading");stage.replaceChildren();}
 
+// Fit long team names to the actual card width after every render and resize.
+function fitTeamNames(){
+  const canvas=fitTeamNames.canvas||(fitTeamNames.canvas=document.createElement("canvas"));
+  const ctx=canvas.getContext("2d");
+  document.querySelectorAll("#screenContent #body .team > b").forEach(el=>{
+    const card=el.closest(".team");if(!card||!card.clientWidth)return;
+    const available=Math.max(20,card.clientWidth-20);
+    const family=getComputedStyle(el).fontFamily||"sans-serif";
+    let px=Math.min(40,Math.max(20,card.clientHeight*.26));
+    while(px>12){ctx.font=`900 ${px}px ${family}`;if(ctx.measureText(el.textContent).width<=available)break;px-=.5;}
+    el.style.setProperty("font-size",px+"px","important");
+    el.style.setProperty("text-overflow","clip","important");
+  });
+}
+let teamFitFrame=0;
+function scheduleTeamFit(){cancelAnimationFrame(teamFitFrame);teamFitFrame=requestAnimationFrame(fitTeamNames);}
+window.addEventListener("resize",scheduleTeamFit);
 function updateRankLegend(ph){
   const configured=SETUP.reveal?.showRank !== false;
   const visible=configured && ["ready","open","closed","answer","rankboard"].includes(ph);
@@ -136,6 +153,8 @@ function render(g) {
     }
     return '<div class="' + cls + '" style="' + style + '"><b>' + esc(t.name) + '</b><div class="ans">' + txt + '</div>' + rankBadge(r) + '</div>';
   }).join("") + '</div>';
+  scheduleTeamFit();
+
 }
 
 function tick(g) { const el=document.querySelector("#tm"); if(!el)return; const r=remainingSec(g); el.className="screen-timer"; if(r==null){el.textContent="";return;} if(r<=5)el.classList.add("danger5"); else if(r<=10)el.classList.add("warn10"); el.textContent=r+" 秒"; }
