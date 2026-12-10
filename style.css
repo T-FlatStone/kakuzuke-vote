@@ -265,3 +265,9 @@ body.screen-page #rankSidebar:not([hidden]){padding:clamp(7px,1vh,12px)!importan
 body.screen-page #rankSidebar .rank-sidebar-row{min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:clamp(4px,.8vh,9px) 0!important}
 body.screen-page #rankSidebar .rank-sidebar-pill{width:100%!important;min-height:clamp(54px,7.5vh,88px)!important;max-height:95%!important;padding:8px!important;border-radius:15px!important}
 body.screen-page #rankSidebar .rank-sidebar-pill span{font-size:clamp(15px,2.15vh,26px)!important;line-height:1.08!important;font-weight:900!important}
+
+/* v11.46: force centered team name and rank independently of legacy selectors */
+body.screen-page #screenContent #body .teams .team{justify-items:center!important;align-items:center!important;text-align:center!important}
+body.screen-page #screenContent #body .teams .team>b{justify-self:center!important;align-self:center!important;text-align:center!important;width:100%!important;display:block!important}
+body.screen-page #screenContent #body .teams .team>.badge.bilingual{justify-self:center!important;align-self:end!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;width:96%!important}
+body.screen-page #screenContent #body .teams .team>.badge.bilingual>*{display:block!important;width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important}
